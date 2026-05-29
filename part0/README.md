@@ -1,3 +1,5 @@
 # Part 0: Solutions
 
 Solutions for the **Part 0: Fundamentals of Web apps** exercises:
+
+- [0.4: New note diagram](./0.4-new-note-diagram.md)
