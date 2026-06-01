@@ -1,6 +1,8 @@
 import { useState } from "react";
 
 const App = () => {
+  const [selected, setSelected] = useState(0);
+
   const anecdotes = [
     "If it hurts, do it more often.",
     "Adding manpower to a late software project makes it later!",
@@ -12,9 +14,20 @@ const App = () => {
     "The only way to go fast, is to go well.",
   ];
 
-  const [selected, setSelected] = useState(0);
+  const handleNextAnecdoteClick = () => {
+    const randomAnecdoteIndex = Math.floor(Math.random() * anecdotes.length);
+    setSelected(randomAnecdoteIndex);
+  };
 
-  return <div>{anecdotes[selected]}</div>;
+  return (
+    <>
+      <h1>Anecdotes</h1>
+      <p>{anecdotes[selected]}</p>
+      <div>
+        <button onClick={handleNextAnecdoteClick}>next anecdote</button>
+      </div>
+    </>
+  );
 };
 
 export default App;
