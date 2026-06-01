@@ -9,10 +9,19 @@ const Statistics = ({ good, neutral, bad }) => {
   const average = (good * 1 + neutral * 0 + bad * -1) / total || 0;
   const positive = (good / total) * 100 || 0;
 
+  const heading = <h2>Statistics</h2>;
+
+  if (!total)
+    return (
+      <>
+        {heading}
+        <p>No feedback given</p>
+      </>
+    );
+
   return (
     <>
-      <h2>Statistics</h2>
-
+      {heading}
       <ul>
         <li>Good: {good}</li>
         <li>Neutral: {neutral}</li>
