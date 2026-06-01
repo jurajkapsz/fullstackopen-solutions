@@ -1,12 +1,39 @@
 import { useState } from "react";
 
+const Button = ({ onClick, label }) => (
+  <button onClick={onClick}>{label}</button>
+);
+
 const App = () => {
   // save clicks of each button to its own state
   const [good, setGood] = useState(0);
   const [neutral, setNeutral] = useState(0);
   const [bad, setBad] = useState(0);
 
-  return <div>code here</div>;
+  return (
+    <>
+      <h1>Unicafe</h1>
+
+      <h2>Give Feedback</h2>
+
+      <div>
+        <Button label="Good" onClick={() => setGood((prev) => prev + 1)} />
+        <Button
+          label="Neutral"
+          onClick={() => setNeutral((prev) => prev + 1)}
+        />
+        <Button label="Bad" onClick={() => setBad((prev) => prev + 1)} />
+      </div>
+
+      <h2>Statistics</h2>
+
+      <ul>
+        <li>Good: {good}</li>
+        <li>Neutral: {neutral}</li>
+        <li>Bad: {bad}</li>
+      </ul>
+    </>
+  );
 };
 
 export default App;
