@@ -10,6 +10,10 @@ const App = () => {
   const [neutral, setNeutral] = useState(0);
   const [bad, setBad] = useState(0);
 
+  const total = good + neutral + bad;
+  const average = (good * 1 + neutral * 0 + bad * -1) / total || 0;
+  const positive = (good / total) * 100 || 0;
+
   return (
     <>
       <h1>Unicafe</h1>
@@ -31,6 +35,9 @@ const App = () => {
         <li>Good: {good}</li>
         <li>Neutral: {neutral}</li>
         <li>Bad: {bad}</li>
+        <li>All: {total}</li>
+        <li>Average: {average}</li>
+        <li>Positive: {positive} %</li>
       </ul>
     </>
   );
