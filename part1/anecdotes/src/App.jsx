@@ -1,8 +1,6 @@
 import { useState } from "react";
 
 const App = () => {
-  const [selected, setSelected] = useState(0);
-
   const anecdotes = [
     "If it hurts, do it more often.",
     "Adding manpower to a late software project makes it later!",
@@ -14,16 +12,29 @@ const App = () => {
     "The only way to go fast, is to go well.",
   ];
 
+  const [selected, setSelected] = useState(0);
+  const [votes, setVotes] = useState(Array(anecdotes.length).fill(0));
+
   const handleNextAnecdoteClick = () => {
     const randomAnecdoteIndex = Math.floor(Math.random() * anecdotes.length);
     setSelected(randomAnecdoteIndex);
+  };
+
+  const handleVoteClick = () => {
+    setVotes((prev) => {
+      const newVotes = [...prev];
+      newVotes[selected] += 1;
+      return newVotes;
+    });
   };
 
   return (
     <>
       <h1>Anecdotes</h1>
       <p>{anecdotes[selected]}</p>
+      <p>has {votes[selected]} votes</p>
       <div>
+        <button onClick={handleVoteClick}>vote</button>
         <button onClick={handleNextAnecdoteClick}>next anecdote</button>
       </div>
     </>
