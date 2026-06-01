@@ -4,15 +4,32 @@ const Button = ({ onClick, label }) => (
   <button onClick={onClick}>{label}</button>
 );
 
+const Statistics = ({ good, neutral, bad }) => {
+  const total = good + neutral + bad;
+  const average = (good * 1 + neutral * 0 + bad * -1) / total || 0;
+  const positive = (good / total) * 100 || 0;
+
+  return (
+    <>
+      <h2>Statistics</h2>
+
+      <ul>
+        <li>Good: {good}</li>
+        <li>Neutral: {neutral}</li>
+        <li>Bad: {bad}</li>
+        <li>All: {total}</li>
+        <li>Average: {average}</li>
+        <li>Positive: {positive} %</li>
+      </ul>
+    </>
+  );
+};
+
 const App = () => {
   // save clicks of each button to its own state
   const [good, setGood] = useState(0);
   const [neutral, setNeutral] = useState(0);
   const [bad, setBad] = useState(0);
-
-  const total = good + neutral + bad;
-  const average = (good * 1 + neutral * 0 + bad * -1) / total || 0;
-  const positive = (good / total) * 100 || 0;
 
   return (
     <>
@@ -29,16 +46,7 @@ const App = () => {
         <Button label="Bad" onClick={() => setBad((prev) => prev + 1)} />
       </div>
 
-      <h2>Statistics</h2>
-
-      <ul>
-        <li>Good: {good}</li>
-        <li>Neutral: {neutral}</li>
-        <li>Bad: {bad}</li>
-        <li>All: {total}</li>
-        <li>Average: {average}</li>
-        <li>Positive: {positive} %</li>
-      </ul>
+      <Statistics good={good} neutral={neutral} bad={bad} />
     </>
   );
 };
