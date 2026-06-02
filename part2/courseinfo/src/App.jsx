@@ -1,3 +1,30 @@
+const Header = ({ title }) => {
+  return <h1>{title}</h1>;
+};
+
+const Part = ({ part }) => {
+  const { name, exercises } = part;
+
+  return (
+    <p>
+      {name} {exercises}
+    </p>
+  );
+};
+
+const Content = ({ parts }) => {
+  return parts.map((part) => <Part key={part.id} part={part} />);
+};
+
+const Course = ({ course }) => {
+  return (
+    <>
+      <Header title={course.name} />
+      <Content parts={course.parts} />
+    </>
+  );
+};
+
 const App = () => {
   const course = {
     id: 1,
