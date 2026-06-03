@@ -1,13 +1,17 @@
 import { useState } from "react";
 
 const App = () => {
-  const [persons, setPersons] = useState([{ name: "Arto Hellas" }]);
+  const [persons, setPersons] = useState([
+    { name: "Arto Hellas", number: "040-123456" },
+  ]);
   const [newName, setNewName] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
 
   const handleFormSubmit = (event) => {
     event.preventDefault();
 
     const name = newName.trim();
+    const number = phoneNumber.trim();
 
     if (!name) return; // Prevent submitting empty values
 
@@ -19,12 +23,17 @@ const App = () => {
       return;
     }
 
-    setPersons((prev) => prev.concat({ name }));
+    setPersons((prev) => prev.concat({ name, number }));
     setNewName("");
+    setPhoneNumber("");
   };
 
   const handleNameChange = (event) => {
     setNewName(event.target.value);
+  };
+
+  const handlePhoneChange = (event) => {
+    setPhoneNumber(event.target.value);
   };
 
   return (
@@ -45,6 +54,18 @@ const App = () => {
               required
             />
           </p>
+          <p>
+            <label htmlFor="phoneField">Number:</label>
+            <br />
+            <input
+              type="tel"
+              name="phone"
+              id="phoneField"
+              value={phoneNumber}
+              onChange={handlePhoneChange}
+              required
+            />
+          </p>
           <div>
             <button>Add</button>
           </div>
@@ -53,8 +74,10 @@ const App = () => {
       <section>
         <h2>Numbers</h2>
         <ul>
-          {persons.map(({ name }) => (
-            <li key={name}>{name}</li>
+          {persons.map(({ name, number }) => (
+            <li key={name}>
+              {name} {number}
+            </li>
           ))}
         </ul>
       </section>
