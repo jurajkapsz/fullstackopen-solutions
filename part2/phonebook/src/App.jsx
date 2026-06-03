@@ -11,6 +11,14 @@ const App = () => {
 
     if (!name) return; // Prevent submitting empty values
 
+    const hasSameName = (person) =>
+      person.name.toLowerCase() === name.toLowerCase();
+
+    if (persons.some(hasSameName)) {
+      alert(`${name} is already added to phonebook`);
+      return;
+    }
+
     setPersons((prev) => prev.concat({ name }));
     setNewName("");
   };
