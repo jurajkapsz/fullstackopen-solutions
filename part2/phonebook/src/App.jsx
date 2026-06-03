@@ -1,4 +1,7 @@
 import { useState } from "react";
+import PersonForm from "./components/PersonForm";
+import Filter from "./components/Filter";
+import Persons from "./components/Persons";
 
 const App = () => {
   const [persons, setPersons] = useState([
@@ -53,55 +56,21 @@ const App = () => {
       <h1>Phonebook App</h1>
       <section>
         <h2>Add new entry</h2>
-        <form onSubmit={handleFormSubmit}>
-          <p>
-            <label htmlFor="nameField">Name:</label>
-            <br />
-            <input
-              type="text"
-              name="name"
-              id="nameField"
-              value={newName}
-              onChange={handleNameChange}
-              required
-            />
-          </p>
-          <p>
-            <label htmlFor="phoneField">Number:</label>
-            <br />
-            <input
-              type="tel"
-              name="phone"
-              id="phoneField"
-              value={phoneNumber}
-              onChange={handlePhoneChange}
-              required
-            />
-          </p>
-          <div>
-            <button>Add</button>
-          </div>
-        </form>
+        <PersonForm
+          onSubmit={handleFormSubmit}
+          newName={newName}
+          phoneNumber={phoneNumber}
+          handleNameChange={handleNameChange}
+          handlePhoneChange={handlePhoneChange}
+        />
       </section>
       <section>
         <h2>Numbers</h2>
-        <p>
-          <label htmlFor="filterByNameField">Filter by name:</label>
-          <br />
-          <input
-            type="text"
-            id="filterByNameField"
-            value={nameFilter}
-            onChange={handleFilterByNameChange}
-          />
-        </p>
-        <ul>
-          {shownPersons.map(({ name, number }) => (
-            <li key={name}>
-              {name} {number}
-            </li>
-          ))}
-        </ul>
+        <Filter
+          value={nameFilter}
+          handleFilterChange={handleFilterByNameChange}
+        />
+        <Persons persons={shownPersons} />
       </section>
     </div>
   );
