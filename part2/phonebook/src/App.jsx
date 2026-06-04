@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import personsService from "./services/persons";
 import PersonForm from "./components/PersonForm";
 import Filter from "./components/Filter";
 import Persons from "./components/Persons";
@@ -11,9 +11,7 @@ const App = () => {
   const [nameFilter, setNameFilter] = useState("");
 
   useEffect(() => {
-    axios.get("http://localhost:3001/persons").then((response) => {
-      setPersons(response.data);
-    });
+    personsService.getAll().then(setPersons);
     // Formal error handling is introduced later in the course
     // .catch((error) => {
     //   console.error(
@@ -42,13 +40,11 @@ const App = () => {
       return;
     }
 
-    axios
-      .post("http://localhost:3001/persons", { name, number })
-      .then((response) => {
-        setPersons((prev) => prev.concat(response.data));
-        setNewName("");
-        setPhoneNumber("");
-      });
+    personsService.create({ name, number }).then((newPersonData) => {
+      setPersons((prev) => prev.concat(newPersonData));
+      setNewName("");
+      setPhoneNumber("");
+    });
     // Formal error handling is introduced later in the course
     // .catch((error) => {
     //   console.error("Error creating entry:", error);
