@@ -63,6 +63,18 @@ const App = () => {
     setNameFilter(event.target.value);
   };
 
+  const handleDeletePerson = (person) => {
+    if (confirm(`Delete ${person.name}?`)) {
+      personsService.remove(person.id).then(() => {
+        setPersons((prev) => prev.filter(({ id }) => id !== person.id));
+      });
+      // Formal error handling is introduced later in the course
+      // .catch((error) => {
+      // console.error(`Error deleting entry ID ${person.id}:`, error);
+      // });
+    }
+  };
+
   return (
     <div>
       <h1>Phonebook App</h1>
@@ -82,7 +94,7 @@ const App = () => {
           value={nameFilter}
           handleFilterChange={handleFilterByNameChange}
         />
-        <Persons persons={shownPersons} />
+        <Persons persons={shownPersons} handleDelete={handleDeletePerson} />
       </section>
     </div>
   );

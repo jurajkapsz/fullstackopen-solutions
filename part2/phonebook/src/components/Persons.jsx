@@ -1,9 +1,9 @@
 import Person from "./Person";
 
-const Persons = ({ persons }) => (
+const Persons = ({ persons, handleDelete }) => (
   <ul>
-    {persons.map(({ name, number, id }) => (
-      <Person key={id} name={name} number={number} />
+    {persons.map((person) => (
+      <Person key={person.id} person={person} handleDelete={handleDelete} />
     ))}
   </ul>
 );

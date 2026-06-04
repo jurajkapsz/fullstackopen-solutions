@@ -1,6 +1,7 @@
-const Person = ({ name, number }) => (
+const Person = ({ person, handleDelete }) => (
   <li>
-    {name} {number}
+    {person.name} {person.number}{" "}
+    <button onClick={() => handleDelete(person)}>Delete</button>
   </li>
 );
 
