@@ -10,4 +10,9 @@ const create = (newEntry) =>
 const remove = (personId) =>
   axios.delete(`${BASE_URL}/${personId}`).then((response) => response.data);
 
-export default { getAll, create, remove };
+const update = (personId, newData) =>
+  axios
+    .put(`${BASE_URL}/${personId}`, newData)
+    .then((response) => response.data);
+
+export default { getAll, create, remove, update };

@@ -35,8 +35,38 @@ const App = () => {
     const hasSameName = (person) =>
       person.name.toLowerCase() === name.toLowerCase();
 
-    if (persons.some(hasSameName)) {
-      alert(`${name} is already added to phonebook`);
+    const matchingPersonIndex = persons.findIndex(hasSameName);
+    const hasMatchingPerson = matchingPersonIndex > -1;
+
+    if (hasMatchingPerson) {
+      const foundPerson = persons[matchingPersonIndex];
+
+      if (foundPerson.number !== number) {
+        if (
+          confirm(
+            `${foundPerson.name} is already added to phonebook, replace the old number with a new one?`,
+          )
+        ) {
+          personsService
+            .update(foundPerson.id, { ...foundPerson, number })
+            .then((updatedPersonData) => {
+              setPersons((prev) =>
+                prev.map((person) =>
+                  person.id === foundPerson.id ? updatedPersonData : person,
+                ),
+              );
+              setNewName("");
+              setPhoneNumber("");
+            });
+          // Formal error handling is introduced later in the course
+          // .catch((error) => {
+          // console.error(`Error updating entry ID ${foundPerson.id}:`, error);
+          // });
+        }
+      } else {
+        alert(`${name} is already added to phonebook`);
+      }
+
       return;
     }
 
