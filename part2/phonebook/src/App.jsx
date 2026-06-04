@@ -42,9 +42,17 @@ const App = () => {
       return;
     }
 
-    setPersons((prev) => prev.concat({ name, number }));
-    setNewName("");
-    setPhoneNumber("");
+    axios
+      .post("http://localhost:3001/persons", { name, number })
+      .then((response) => {
+        setPersons((prev) => prev.concat(response.data));
+        setNewName("");
+        setPhoneNumber("");
+      });
+    // Formal error handling is introduced later in the course
+    // .catch((error) => {
+    //   console.error("Error creating entry:", error);
+    // });
   };
 
   const handleNameChange = (event) => {
