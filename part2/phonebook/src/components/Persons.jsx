@@ -2,8 +2,8 @@ import Person from "./Person";
 
 const Persons = ({ persons }) => (
   <ul>
-    {persons.map(({ name, number }) => (
-      <Person key={name} name={name} number={number} />
+    {persons.map(({ name, number, id }) => (
+      <Person key={id} name={name} number={number} />
     ))}
   </ul>
 );
