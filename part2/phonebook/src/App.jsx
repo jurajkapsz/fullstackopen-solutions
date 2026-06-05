@@ -40,13 +40,15 @@ const App = () => {
   };
 
   useEffect(() => {
-    personsService.getAll().then(setPersons);
-    // Formal error handling is introduced later in the course
-    // .catch((error) => {
-    //   console.error(
-    //     `Error: Could not retrieve data from server. ${error.message}`,
-    //   );
-    // });
+    personsService
+      .getAll()
+      .then(setPersons)
+      .catch((error) => {
+        showNotification({
+          text: `Error: Could not retrieve data from server. ${error.message}`,
+          status: "error",
+        });
+      });
   }, []);
 
   const shownPersons = persons.filter((person) =>
@@ -92,11 +94,23 @@ const App = () => {
                 text: `${foundPerson.name} was updated successfully.`,
                 status: "success",
               });
+            })
+            .catch((error) => {
+              if (error.message.includes("404")) {
+                showNotification({
+                  text: `Information of ${foundPerson.name} has already been removed from server.`,
+                  status: "error",
+                });
+                setPersons(
+                  persons.filter((person) => person.id !== foundPerson.id),
+                );
+              } else {
+                showNotification({
+                  text: `Error updating ${name}: ${error.message}`,
+                  status: "error",
+                });
+              }
             });
-          // Formal error handling is introduced later in the course
-          // .catch((error) => {
-          // console.error(`Error updating entry ID ${foundPerson.id}:`, error);
-          // });
         }
       } else {
         showNotification({
@@ -107,21 +121,25 @@ const App = () => {
       return;
     }
 
-    personsService.create({ name, number }).then((newPersonData) => {
-      setPersons((prev) => prev.concat(newPersonData));
+    personsService
+      .create({ name, number })
+      .then((newPersonData) => {
+        setPersons((prev) => prev.concat(newPersonData));
 
-      setNewName("");
-      setPhoneNumber("");
+        setNewName("");
+        setPhoneNumber("");
 
-      showNotification({
-        text: `${name} was added successfully.`,
-        status: "success",
+        showNotification({
+          text: `${name} was added successfully.`,
+          status: "success",
+        });
+      })
+      .catch((error) => {
+        showNotification({
+          text: `Error creating new entry: ${error.message}`,
+          status: "error",
+        });
       });
-    });
-    // Formal error handling is introduced later in the course
-    // .catch((error) => {
-    //   console.error("Error creating entry:", error);
-    // });
   };
 
   const handleNameChange = (event) => {
@@ -138,18 +156,30 @@ const App = () => {
 
   const handleDeletePerson = (person) => {
     if (confirm(`Delete ${person.name}?`)) {
-      personsService.remove(person.id).then(() => {
-        setPersons((prev) => prev.filter(({ id }) => id !== person.id));
+      personsService
+        .remove(person.id)
+        .then(() => {
+          setPersons((prev) => prev.filter(({ id }) => id !== person.id));
 
-        showNotification({
-          text: `${person.name} was deleted successfully.`,
-          status: "success",
+          showNotification({
+            text: `${person.name} was deleted successfully.`,
+            status: "success",
+          });
+        })
+        .catch((error) => {
+          if (error.message.includes("404")) {
+            showNotification({
+              text: `Information of ${person.name} has already been removed from server.`,
+              status: "error",
+            });
+            setPersons((prev) => prev.filter(({ id }) => id !== person.id));
+          } else {
+            showNotification({
+              text: `Error deleting ${person.name}: ${error.message}`,
+              status: "error",
+            });
+          }
         });
-      });
-      // Formal error handling is introduced later in the course
-      // .catch((error) => {
-      // console.error(`Error deleting entry ID ${person.id}:`, error);
-      // });
     }
   };
 
