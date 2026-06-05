@@ -1,0 +1,28 @@
+* {
+  box-sizing: border-box;
+}
+
+.toast {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 10;
+  padding: 10px 30px 10px 15px;
+  border: 2px solid rgba(0, 0, 0, 0.2);
+  border-radius: 7px;
+  border-top-right-radius: 0;
+  box-shadow: 1px 2px 5px rgba(78, 78, 78, 0.5);
+  background-color: #d3d3d3;
+}
+
+.success {
+  background-color: #7fffd4;
+}
+
+.info {
+  background-color: #00ffff;
+}
+
+.error {
+  background-color: #e9967a;
+}

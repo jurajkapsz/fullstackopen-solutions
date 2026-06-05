@@ -3,12 +3,41 @@ import personsService from "./services/persons";
 import PersonForm from "./components/PersonForm";
 import Filter from "./components/Filter";
 import Persons from "./components/Persons";
+import Notification from "./components/Notification";
 
 const App = () => {
+  // Working data state
   const [persons, setPersons] = useState([]);
+
+  // Controlled form field states
   const [newName, setNewName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
+
+  // Filter state
   const [nameFilter, setNameFilter] = useState("");
+
+  // Notification states
+  const [message, setMessage] = useState({});
+  // A state for holding `setTimeout` timer identifier;
+  // this helps to reset the notification timeout, if another
+  // message should be shown before the previous message exspired.
+  // We should use `useRef` hook for this kind of value
+  // and use case, but that hook will be introduced later, e.g.:
+  // 1. const timeoutRef = useRef(null);
+  // 2. then `timeoutRef.current` as a reference for the stored value
+  const [timeoutId, setTimeoutId] = useState(null);
+
+  const showNotification = (message) => {
+    if (timeoutId) clearTimeout(timeoutId);
+
+    setMessage(message);
+
+    setTimeoutId(
+      setTimeout(() => {
+        setMessage({});
+      }, 5000),
+    );
+  };
 
   useEffect(() => {
     personsService.getAll().then(setPersons);
@@ -55,8 +84,14 @@ const App = () => {
                   person.id === foundPerson.id ? updatedPersonData : person,
                 ),
               );
+
               setNewName("");
               setPhoneNumber("");
+
+              showNotification({
+                text: `${foundPerson.name} was updated successfully.`,
+                status: "success",
+              });
             });
           // Formal error handling is introduced later in the course
           // .catch((error) => {
@@ -64,7 +99,9 @@ const App = () => {
           // });
         }
       } else {
-        alert(`${name} is already added to phonebook`);
+        showNotification({
+          text: `${name} is already added to phonebook.`,
+        });
       }
 
       return;
@@ -72,8 +109,14 @@ const App = () => {
 
     personsService.create({ name, number }).then((newPersonData) => {
       setPersons((prev) => prev.concat(newPersonData));
+
       setNewName("");
       setPhoneNumber("");
+
+      showNotification({
+        text: `${name} was added successfully.`,
+        status: "success",
+      });
     });
     // Formal error handling is introduced later in the course
     // .catch((error) => {
@@ -97,6 +140,11 @@ const App = () => {
     if (confirm(`Delete ${person.name}?`)) {
       personsService.remove(person.id).then(() => {
         setPersons((prev) => prev.filter(({ id }) => id !== person.id));
+
+        showNotification({
+          text: `${person.name} was deleted successfully.`,
+          status: "success",
+        });
       });
       // Formal error handling is introduced later in the course
       // .catch((error) => {
@@ -106,27 +154,30 @@ const App = () => {
   };
 
   return (
-    <div>
-      <h1>Phonebook App</h1>
-      <section>
-        <h2>Add new entry</h2>
-        <PersonForm
-          onSubmit={handleFormSubmit}
-          newName={newName}
-          phoneNumber={phoneNumber}
-          handleNameChange={handleNameChange}
-          handlePhoneChange={handlePhoneChange}
-        />
-      </section>
-      <section>
-        <h2>Numbers</h2>
-        <Filter
-          value={nameFilter}
-          handleFilterChange={handleFilterByNameChange}
-        />
-        <Persons persons={shownPersons} handleDelete={handleDeletePerson} />
-      </section>
-    </div>
+    <>
+      <Notification message={message} />
+      <div>
+        <h1>Phonebook App</h1>
+        <section>
+          <h2>Add new entry</h2>
+          <PersonForm
+            onSubmit={handleFormSubmit}
+            newName={newName}
+            phoneNumber={phoneNumber}
+            handleNameChange={handleNameChange}
+            handlePhoneChange={handlePhoneChange}
+          />
+        </section>
+        <section>
+          <h2>Numbers</h2>
+          <Filter
+            value={nameFilter}
+            handleFilterChange={handleFilterByNameChange}
+          />
+          <Persons persons={shownPersons} handleDelete={handleDeletePerson} />
+        </section>
+      </div>
+    </>
   );
 };
 
