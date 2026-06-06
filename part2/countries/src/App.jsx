@@ -5,6 +5,7 @@ import Country from "./components/Country";
 function App() {
   const [countries, setCountries] = useState([]);
   const [findCountry, setFindCountry] = useState("");
+  const [selectCountry, setSelectCountry] = useState(null);
 
   const foundCountries = findCountry
     ? countries
@@ -17,7 +18,13 @@ function App() {
 
   const handleFindCountryChange = (event) => {
     setFindCountry(event.target.value);
+    setSelectCountry(null);
   };
+
+  const countryToShow =
+    foundCountries.length === 1
+      ? foundCountries[0]
+      : foundCountries.find(({ id }) => id === selectCountry);
 
   useEffect(() => {
     axios
@@ -79,11 +86,13 @@ function App() {
       {foundCountries.length > 1 && foundCountries.length <= 10 && (
         <ul>
           {foundCountries.map(({ id, name }) => (
-            <li key={id}>{name}</li>
+            <li key={id}>
+              {name} <button onClick={() => setSelectCountry(id)}>Show</button>
+            </li>
           ))}
         </ul>
       )}
-      {foundCountries.length === 1 && <Country country={foundCountries[0]} />}
+      {countryToShow && <Country country={countryToShow} />}
     </>
   );
 }
