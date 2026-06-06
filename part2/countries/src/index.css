@@ -1,0 +1,9 @@
+* {
+  box-sizing: border-box;
+}
+
+sup {
+  font-size: 0.75em;
+  vertical-align: super;
+  line-height: 0;
+}
