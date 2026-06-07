@@ -1,4 +1,5 @@
 import "./Country.css";
+import Weather from "./Weather";
 
 const Country = ({ country }) => {
   const { name, flag, region, capital, area, population, languages } = country;
@@ -29,7 +30,7 @@ const Country = ({ country }) => {
 
         <div>
           <dt>Capital:</dt>
-          <dd>{capital}</dd>
+          <dd>{capital.name}</dd>
         </div>
 
         <div>
@@ -44,6 +45,8 @@ const Country = ({ country }) => {
         <img src={flag.svg} alt="" />
         <figcaption>Flag of {name}</figcaption>
       </figure>
+
+      <Weather coords={capital.coords} />
     </article>
   );
 };

@@ -36,6 +36,7 @@ function App() {
               {
                 name,
                 capital,
+                capitalInfo,
                 region,
                 area,
                 flag,
@@ -47,7 +48,13 @@ function App() {
             ) => ({
               id: index,
               name: name.common,
-              capital: (Array.isArray(capital) && capital[0]) || capital,
+              capital: {
+                name: (Array.isArray(capital) && capital[0]) || capital,
+                coords: {
+                  lat: capitalInfo.latlng?.[0],
+                  lng: capitalInfo.latlng?.[1],
+                },
+              },
               region,
               area,
               flag: { unicode: flag, svg: flags.svg },
