@@ -59,6 +59,30 @@ const app = createServer((request, response) => {
     return;
   }
 
+  // `/api/persons/:id` route
+  {
+    const PERSON_ROUTE_REGEX = /^\/api\/persons\/(?<id>\d+)$/;
+    const match = PERSON_ROUTE_REGEX.exec(pathname);
+
+    if (match) {
+      const { id } = match.groups;
+
+      if (method === "GET") {
+        const person = phonebook.find((person) => person.id === id);
+
+        if (person) {
+          response.writeHead(200, JSON_RESPONSE);
+          response.end(JSON.stringify(person));
+        } else {
+          response.writeHead(404, JSON_RESPONSE);
+          response.end(JSON.stringify({ error: "person not found" }));
+        }
+
+        return;
+      }
+    }
+  }
+
   response.writeHead(404);
   response.end();
 });
