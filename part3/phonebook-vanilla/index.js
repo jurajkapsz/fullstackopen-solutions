@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 
 const PORT = 3001;
+const JSON_RESPONSE = { "Content-Type": "application/json" };
 
 const phonebook = [
   {
@@ -30,7 +31,7 @@ const app = createServer((request, response) => {
   const { pathname } = new URL(url, `http://${headers.host}`);
 
   if (pathname === "/") {
-    response.writeHead(200, { "Content-Type": "application/json" });
+    response.writeHead(200, JSON_RESPONSE);
     response.end(
       JSON.stringify({ message: "Welcome to Phonebook REST API server." }),
     );
@@ -52,7 +53,7 @@ const app = createServer((request, response) => {
   }
 
   if (pathname === "/api/persons" && method === "GET") {
-    response.writeHead(200, { "Content-Type": "application/json" });
+    response.writeHead(200, JSON_RESPONSE);
     response.end(JSON.stringify(phonebook));
 
     return;
