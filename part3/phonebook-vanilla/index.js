@@ -50,15 +50,78 @@ const app = createServer((request, response) => {
     return;
   }
 
-  if (pathname === "/api/persons" && method === "GET") {
-    sendJSONResponse(response, 200, phonebook);
+  if (pathname === "/api/persons") {
+    if (method === "GET") {
+      sendJSONResponse(response, 200, phonebook);
 
-    return;
+      return;
+    }
+
+    if (method === "POST") {
+      const BODY_MAX_SIZE = 1024 * 10;
+      let body = "";
+      let isAborted = false;
+
+      request.on("data", (chunk) => {
+        if (isAborted) return;
+
+        body += chunk.toString();
+
+        if (body.length > BODY_MAX_SIZE) {
+          isAborted = true;
+
+          request.destroy();
+
+          sendJSONResponse(response, 413, { error: "payload too large" });
+        }
+      });
+
+      request.on("error", (error) => {
+        if (isAborted) return;
+
+        isAborted = true;
+
+        console.error("Stream transfer error:", error);
+
+        request.destroy();
+
+        sendJSONResponse(response, 400, { error: "bad request stream" });
+
+        return;
+      });
+
+      request.on("end", () => {
+        if (isAborted) return;
+
+        try {
+          const data = JSON.parse(body);
+
+          const newPerson = {
+            ...data,
+            id:
+              Math.random().toString(36).slice(2) +
+              Math.random().toString(36).slice(2),
+          };
+
+          phonebook.push(newPerson);
+
+          sendJSONResponse(response, 201, newPerson);
+
+          return;
+        } catch (err) {
+          sendJSONResponse(response, 400, { error: "malformed json" });
+
+          return;
+        }
+      });
+
+      return;
+    }
   }
 
   // `/api/persons/:id` route
   {
-    const PERSON_ROUTE_REGEX = /^\/api\/persons\/(?<id>\d+)$/;
+    const PERSON_ROUTE_REGEX = /^\/api\/persons\/(?<id>[^/]+)$/;
     const match = PERSON_ROUTE_REGEX.exec(pathname);
 
     if (match) {
