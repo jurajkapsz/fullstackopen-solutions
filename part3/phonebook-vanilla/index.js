@@ -38,6 +38,19 @@ const app = createServer((request, response) => {
     return;
   }
 
+  if (pathname === "/info" && method === "GET") {
+    const phonebookSize = phonebook.length;
+    const personsWord = phonebookSize === 1 ? "person" : "people";
+
+    response.writeHead(200, { "Content-Type": "text/html" });
+    response.end(`
+      <p>Phonebook has info about ${phonebookSize} ${personsWord}.</p>
+      <p>${new Date()}</p>
+      `);
+
+    return;
+  }
+
   if (pathname === "/api/persons" && method === "GET") {
     response.writeHead(200, { "Content-Type": "application/json" });
     response.end(JSON.stringify(phonebook));
