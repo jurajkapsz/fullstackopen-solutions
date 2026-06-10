@@ -96,6 +96,36 @@ const app = createServer((request, response) => {
         try {
           const data = JSON.parse(body);
 
+          if (!data.name) {
+            sendJSONResponse(response, 400, {
+              error: "name must be present",
+            });
+
+            return;
+          }
+
+          if (!data.number) {
+            sendJSONResponse(response, 400, {
+              error: "number must be present",
+            });
+
+            return;
+          }
+
+          {
+            const isDuplicateName = phonebook.some(
+              (person) => person.name.toLowerCase() === data.name.toLowerCase(),
+            );
+
+            if (isDuplicateName) {
+              sendJSONResponse(response, 400, {
+                error: "name must be unique",
+              });
+
+              return;
+            }
+          }
+
           const newPerson = {
             ...data,
             id:
