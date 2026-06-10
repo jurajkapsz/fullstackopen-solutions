@@ -80,6 +80,19 @@ const app = createServer((request, response) => {
 
         return;
       }
+
+      if (method === "DELETE") {
+        const personIndex = phonebook.findIndex((person) => person.id === id);
+
+        if (personIndex !== -1) {
+          phonebook.splice(personIndex, 1);
+        }
+
+        response.writeHead(204);
+        response.end();
+
+        return;
+      }
     }
   }
 
