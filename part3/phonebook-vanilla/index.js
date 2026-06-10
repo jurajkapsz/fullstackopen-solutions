@@ -1,7 +1,6 @@
 import { createServer } from "node:http";
 
 const PORT = 3001;
-const JSON_RESPONSE = { "Content-Type": "application/json" };
 
 const phonebook = [
   {
@@ -31,10 +30,9 @@ const app = createServer((request, response) => {
   const { pathname } = new URL(url, `http://${headers.host}`);
 
   if (pathname === "/") {
-    response.writeHead(200, JSON_RESPONSE);
-    response.end(
-      JSON.stringify({ message: "Welcome to Phonebook REST API server." }),
-    );
+    sendJSONResponse(response, 200, {
+      message: "Welcome to Phonebook REST API server.",
+    });
 
     return;
   }
@@ -53,8 +51,7 @@ const app = createServer((request, response) => {
   }
 
   if (pathname === "/api/persons" && method === "GET") {
-    response.writeHead(200, JSON_RESPONSE);
-    response.end(JSON.stringify(phonebook));
+    sendJSONResponse(response, 200, phonebook);
 
     return;
   }
@@ -71,11 +68,9 @@ const app = createServer((request, response) => {
         const person = phonebook.find((person) => person.id === id);
 
         if (person) {
-          response.writeHead(200, JSON_RESPONSE);
-          response.end(JSON.stringify(person));
+          sendJSONResponse(response, 200, person);
         } else {
-          response.writeHead(404, JSON_RESPONSE);
-          response.end(JSON.stringify({ error: "person not found" }));
+          sendJSONResponse(response, 404, { error: "person not found" });
         }
 
         return;
@@ -103,3 +98,8 @@ const app = createServer((request, response) => {
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}...`);
 });
+
+function sendJSONResponse(response, statusCode, body) {
+  response.writeHead(statusCode, { "Content-Type": "application/json" });
+  response.end(JSON.stringify(body));
+}
