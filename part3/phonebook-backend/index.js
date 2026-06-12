@@ -47,6 +47,17 @@ app.get("/api/persons", (_request, response) => {
   response.json(phonebook);
 });
 
+app.get("/api/persons/:id", (request, response) => {
+  const { id } = request.params;
+  const person = phonebook.find((person) => person.id === id);
+
+  if (person) {
+    response.json(person);
+  } else {
+    response.status(404).json({ error: "person not found" });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}...`);
 });
