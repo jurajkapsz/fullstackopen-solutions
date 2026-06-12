@@ -33,6 +33,16 @@ app.get("/", (_request, response) => {
   });
 });
 
+app.get("/info", (_request, response) => {
+  const phonebookSize = phonebook.length;
+  const personsWord = phonebookSize === 1 ? "person" : "people";
+
+  response.send(`
+    <p>Phonebook has info about ${phonebookSize} ${personsWord}.</p>
+    <p>${new Date()}</p>
+    `);
+});
+
 app.get("/api/persons", (_request, response) => {
   response.json(phonebook);
 });
