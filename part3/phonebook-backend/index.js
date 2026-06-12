@@ -27,6 +27,8 @@ const phonebook = [
 
 const app = express();
 
+app.use(express.json());
+
 app.get("/", (_request, response) => {
   response.json({
     message: "Welcome to Phonebook REST API server.",
@@ -45,6 +47,17 @@ app.get("/info", (_request, response) => {
 
 app.get("/api/persons", (_request, response) => {
   response.json(phonebook);
+});
+
+app.post("/api/persons", (request, response) => {
+  const newPerson = {
+    ...request.body,
+    id: Math.floor(Math.random() * 1_000_000_000).toString(),
+  };
+
+  phonebook.push(newPerson);
+
+  response.json(newPerson);
 });
 
 app.get("/api/persons/:id", (request, response) => {
@@ -69,6 +82,17 @@ app.delete("/api/persons/:id", (request, response) => {
   response.status(204).send();
 });
 
+app.use(errorHandler);
+
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}...`);
 });
+
+function errorHandler(error, _request, response, next) {
+  if (error instanceof SyntaxError && error.status === 400 && "body" in error) {
+    console.error("ERROR: malformed json");
+    return response.status(400).json({ error: "malformed json" });
+  }
+
+  next(error);
+}
