@@ -29,7 +29,28 @@ const phonebook = [
 const app = express();
 
 app.use(express.json());
-app.use(morgan("tiny"));
+
+morgan.token("body", (request) => {
+  // PUT, PATCH requests not implemented/tested in API
+  if (request.method !== "POST") return "";
+
+  const body = request.body ?? {};
+  const logData = { ...body };
+
+  if (Object.hasOwn(logData, "name")) {
+    logData.name = "[REDACTED]";
+  }
+
+  if (Object.hasOwn(logData, "number")) {
+    logData.number = "[REDACTED]";
+  }
+
+  return JSON.stringify(logData);
+});
+
+app.use(
+  morgan(":method :url :status :res[content-length] :response-time ms :body"),
+);
 
 app.get("/", (_request, response) => {
   response.json({
