@@ -73,22 +73,23 @@ app.get("/api/persons", (_request, response) => {
 });
 
 app.post("/api/persons", (request, response) => {
-  const data = request.body;
+  const name = request.body.name?.trim();
+  const number = request.body.number?.trim();
 
-  if (!data.name) {
+  if (!name) {
     return response.status(400).json({
       error: "name must be present",
     });
   }
 
-  if (!data.number) {
+  if (!number) {
     return response.status(400).json({
       error: "number must be present",
     });
   }
 
   const isDuplicateName = phonebook.some(
-    (person) => person.name.toLowerCase() === data.name.toLowerCase(),
+    (person) => person.name.toLowerCase() === name.toLowerCase(),
   );
 
   if (isDuplicateName) {
@@ -98,8 +99,9 @@ app.post("/api/persons", (request, response) => {
   }
 
   const newPerson = {
-    ...data,
     id: Math.floor(Math.random() * 1_000_000_000).toString(),
+    name,
+    number,
   };
 
   phonebook.push(newPerson);
