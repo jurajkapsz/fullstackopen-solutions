@@ -52,6 +52,8 @@ app.use(
   morgan(":method :url :status :res[content-length] :response-time ms :body"),
 );
 
+app.use(express.static("./dist"));
+
 app.get("/", (_request, response) => {
   response.json({
     message: "Welcome to Phonebook REST API server.",
