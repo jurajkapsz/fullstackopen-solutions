@@ -99,25 +99,16 @@ app.post("/api/persons", (request, response) => {
     });
   }
 
-  const isDuplicateName = phonebook.some(
-    (person) => person.name.toLowerCase() === name.toLowerCase(),
-  );
+  const newContact = new Contact({ name, number });
 
-  if (isDuplicateName) {
-    return response.status(400).json({
-      error: "name must be unique",
+  newContact
+    .save()
+    .then((savedContact) => response.json(savedContact))
+    .catch((error) => {
+      response.status(500).json({
+        error: error.message,
+      });
     });
-  }
-
-  const newPerson = {
-    id: Math.floor(Math.random() * 1_000_000_000).toString(),
-    name,
-    number,
-  };
-
-  phonebook.push(newPerson);
-
-  response.json(newPerson);
 });
 
 app.get("/api/persons/:id", (request, response) => {
