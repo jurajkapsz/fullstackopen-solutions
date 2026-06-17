@@ -123,14 +123,15 @@ app.get("/api/persons/:id", (request, response) => {
 });
 
 app.delete("/api/persons/:id", (request, response) => {
-  const { id } = request.params;
-  const personIndex = phonebook.findIndex((person) => person.id === id);
-
-  if (personIndex !== -1) {
-    phonebook.splice(personIndex, 1);
-  }
-
-  response.status(204).send();
+  Contact.findByIdAndDelete(request.params.id)
+    .then(() => {
+      response.status(204).send();
+    })
+    .catch((error) => {
+      response.status(400).json({
+        error: error.message,
+      });
+    });
 });
 
 app.use(errorHandler);
