@@ -1,4 +1,5 @@
 const express = require("express");
+const Contact = require("./models/contact");
 const morgan = require("morgan");
 
 const PORT = process.env.PORT || 3001;
@@ -71,7 +72,15 @@ app.get("/info", (_request, response) => {
 });
 
 app.get("/api/persons", (_request, response) => {
-  response.json(phonebook);
+  Contact.find({})
+    .then((result) => {
+      response.json(result);
+    })
+    .catch((error) => {
+      response.status(500).json({
+        error: error.message,
+      });
+    });
 });
 
 app.post("/api/persons", (request, response) => {
