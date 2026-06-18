@@ -110,6 +110,28 @@ app.get("/api/persons/:id", (request, response, next) => {
   }
 });
 
+app.put("/api/persons/:id", (request, response, next) => {
+  Contact.findById(request.params.id)
+    .then((contact) => {
+      if (!contact) {
+        return next(new NotFoundError("person not found"));
+      }
+
+      const number = request.body.number?.trim();
+
+      if (!number) {
+        return next(new ValidationError("number must be present"));
+      }
+
+      contact.number = number;
+
+      return contact.save().then((updatedContact) => {
+        response.json(updatedContact);
+      });
+    })
+    .catch(next);
+});
+
 app.delete("/api/persons/:id", (request, response, next) => {
   Contact.findByIdAndDelete(request.params.id)
     .then(() => {
