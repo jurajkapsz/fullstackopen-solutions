@@ -4,29 +4,6 @@ const morgan = require("morgan");
 
 const PORT = process.env.PORT || 3001;
 
-const phonebook = [
-  {
-    id: "1",
-    name: "Arto Hellas",
-    number: "040-123456",
-  },
-  {
-    id: "2",
-    name: "Ada Lovelace",
-    number: "39-44-5323523",
-  },
-  {
-    id: "3",
-    name: "Dan Abramov",
-    number: "12-43-234345",
-  },
-  {
-    id: "4",
-    name: "Mary Poppendieck",
-    number: "39-23-6423122",
-  },
-];
-
 const app = express();
 
 app.use(express.json());
@@ -61,14 +38,17 @@ app.get("/", (_request, response) => {
   });
 });
 
-app.get("/info", (_request, response) => {
-  const phonebookSize = phonebook.length;
-  const personsWord = phonebookSize === 1 ? "person" : "people";
+app.get("/info", (_request, response, next) => {
+  Contact.countDocuments()
+    .then((count) => {
+      const personsWord = count === 1 ? "person" : "people";
 
-  response.send(`
-    <p>Phonebook has info about ${phonebookSize} ${personsWord}.</p>
-    <p>${new Date()}</p>
-    `);
+      response.send(`
+        <p>Phonebook has info about ${count} ${personsWord}.</p>
+        <p>${new Date()}</p>
+      `);
+    })
+    .catch(next);
 });
 
 app.get("/api/persons", (_request, response, next) => {
@@ -100,14 +80,15 @@ app.post("/api/persons", (request, response, next) => {
 });
 
 app.get("/api/persons/:id", (request, response, next) => {
-  const { id } = request.params;
-  const person = phonebook.find((person) => person.id === id);
+  Contact.findById(request.params.id)
+    .then((contact) => {
+      if (!contact) {
+        return next(new NotFoundError("person not found"));
+      }
 
-  if (person) {
-    response.json(person);
-  } else {
-    next(new NotFoundError("person not found"));
-  }
+      response.json(contact);
+    })
+    .catch(next);
 });
 
 app.put("/api/persons/:id", (request, response, next) => {
