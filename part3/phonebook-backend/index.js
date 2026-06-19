@@ -145,6 +145,10 @@ function errorHandler(error, _request, response, _next) {
     return response.status(error.status).json({ error: error.message });
   }
 
+  if (error.name === "ValidationError") {
+    return response.status(400).json({ error: error.message });
+  }
+
   console.error("ERROR: HTTP 500: Internal Server Error");
   response.status(500).json({ error: "internal server error" });
 }

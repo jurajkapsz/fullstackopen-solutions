@@ -10,7 +10,11 @@ mongoose.connect(dbUrl, { family: 4 }).catch((error) => {
 });
 
 const contactSchema = new mongoose.Schema({
-  name: String,
+  name: {
+    type: String,
+    minLength: 3,
+    required: true,
+  },
   number: String,
 });
 
