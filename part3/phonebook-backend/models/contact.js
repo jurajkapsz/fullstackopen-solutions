@@ -15,7 +15,16 @@ const contactSchema = new mongoose.Schema({
     minLength: 3,
     required: true,
   },
-  number: String,
+  number: {
+    type: String,
+    required: true,
+    validate: {
+      validator: (value) =>
+        /^\d{2,3}-\d+$/.test(value) && [...value.match(/\d/g)].length >= 8,
+      message:
+        "Invalid phone number. Use the format XX-NNNNNN or XXX-NNNNNN, where both parts contain only digits and the total number of digits is at least 8.",
+    },
+  },
 });
 
 contactSchema.set("toJSON", {
