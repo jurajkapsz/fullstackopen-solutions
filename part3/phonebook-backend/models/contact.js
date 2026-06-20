@@ -13,10 +13,12 @@ const contactSchema = new mongoose.Schema({
   name: {
     type: String,
     minLength: 3,
+    maxLength: 30,
     required: true,
   },
   number: {
     type: String,
+    maxLength: 20,
     required: true,
     validate: {
       validator: (value) =>

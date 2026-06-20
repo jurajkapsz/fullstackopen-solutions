@@ -16,6 +16,7 @@ const PersonForm = ({
         value={newName}
         onChange={handleNameChange}
         required
+        maxLength={30}
       />
     </p>
     <p>
@@ -28,6 +29,7 @@ const PersonForm = ({
         value={phoneNumber}
         onChange={handlePhoneChange}
         required
+        maxLength={20}
       />
     </p>
     <div>
