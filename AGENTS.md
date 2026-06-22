@@ -74,31 +74,44 @@ When requested or authorized to make git commits, or when recommending git commi
 
 ### Format
 
-`<type>(<scope>): <description>`
+```
+<type>(<scope>): <subject>
+
+[<body>]
+```
 
 ### Types
 
-- `feat`: introducing a new exercise solution.
-- `fix`: fixing a bug or correction in an exercise.
-- `docs`: documentation changes (including adding curriculum markdown versions).
-- `chore`: configuration, boilerplate setup, tool updates, etc.
-- `build`: dependency changes, build system configurations.
-- `refactor`: code refactoring that neither fixes a bug nor adds a feature.
+- `feat`: adds a new exercise solution or feature.
+- `fix`: corrects a bug or mistake in an exercise.
+- `docs`: updates documentation or curriculum markdown.
+- `style`: changes formatting only, without affecting behavior.
+- `refactor`: restructures code without changing behavior.
+- `build`: updates dependencies or build configuration.
+- `chore`: updates tooling, boilerplate, or maintenance files.
 
 ### Scopes
 
-The scope must be in lowercase and represent the module or part:
+The scope must be in lowercase and identify the affected module or course part:
 
-- `part0`, `part1`, `part2`, `part3`, etc. (for exercises belonging to specific parts of the course).
-- `curriculum` (for updates to curriculum Markdown files).
-- `agents` for AI agent related configuration and setup.
-- `root` for changes to files located in the project root directory.
+- `part0`, `part1`, `part2`, etc.: for exercise solutions or changes within specific course parts.
+- `curriculum`: for updates to curriculum markdown files or content.
+- `agents`: for changes to agent configuration, skills, or automation setup.
+- `root`: for changes to root-level project files (config, setup, or tooling).
 
-### Description
+### Subject
 
-- Must be entirely in lowercase.
-- Must start with a lowercase letter.
+These rules apply only to the subject line, not the body:
+
+- The subject is the first line of the commit message.
+- Must be entirely in lowercase, except real filenames, function or variable names.
 - Must be clear, direct, and concise (no leading capital letters, no trailing period).
+
+### Body
+
+- The body is optional.
+- The body is separated from the subject by a blank line.
+- The body may use normal readable sentences with standard capitalization and punctuation.
 
 ### Examples
 
