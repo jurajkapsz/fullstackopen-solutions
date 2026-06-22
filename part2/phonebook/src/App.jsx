@@ -106,7 +106,7 @@ const App = () => {
                 );
               } else {
                 showNotification({
-                  text: `Error updating ${name}: ${error.message}`,
+                  text: `Error updating ${name}: ${error.response.data.error}`,
                   status: "error",
                 });
               }
@@ -136,7 +136,7 @@ const App = () => {
       })
       .catch((error) => {
         showNotification({
-          text: `Error creating new entry: ${error.message}`,
+          text: `Error creating new entry: ${error.response.data.error}`,
           status: "error",
         });
       });
