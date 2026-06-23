@@ -63,14 +63,6 @@ app.post("/api/persons", (request, response, next) => {
   const name = request.body.name?.trim();
   const number = request.body.number?.trim();
 
-  if (!name) {
-    return next(new ValidationError("name must be present"));
-  }
-
-  if (!number) {
-    return next(new ValidationError("number must be present"));
-  }
-
   const newContact = new Contact({ name, number });
 
   newContact
@@ -98,13 +90,7 @@ app.put("/api/persons/:id", (request, response, next) => {
         return next(new NotFoundError("person not found"));
       }
 
-      const number = request.body.number?.trim();
-
-      if (!number) {
-        return next(new ValidationError("number must be present"));
-      }
-
-      contact.number = number;
+      contact.number = request.body.number?.trim();
 
       return contact.save().then((updatedContact) => {
         response.json(updatedContact);
@@ -129,6 +115,7 @@ app.listen(PORT, () => {
 });
 
 function errorHandler(error, _request, response, _next) {
+  // Malformed JSON error
   if (error instanceof SyntaxError && error.status === 400 && "body" in error) {
     console.error("ERROR: malformed json");
     return response.status(400).json({ error: "malformed json" });
@@ -140,28 +127,23 @@ function errorHandler(error, _request, response, _next) {
     return response.status(400).json({ error: "malformed id" });
   }
 
-  // Resource validation errors
-  if (error instanceof ValidationError || error instanceof NotFoundError) {
+  // Resource not found error
+  if (error instanceof NotFoundError) {
     return response.status(error.status).json({ error: error.message });
   }
 
+  // Resource validation errors
   if (error.name === "ValidationError") {
     return response.status(400).json({ error: error.message });
   }
 
+  // Default error
   console.error("ERROR: HTTP 500: Internal Server Error");
   response.status(500).json({ error: "internal server error" });
 }
 
 function unknownEndpoint(_request, response) {
   response.status(404).json({ error: "unknown endpoint" });
-}
-
-class ValidationError extends Error {
-  constructor(message, statusCode = 400) {
-    super(message);
-    this.status = statusCode;
-  }
 }
 
 class NotFoundError extends Error {
