@@ -25,7 +25,7 @@ const phonebook = [
   },
 ];
 
-const app = createServer((request, response) => {
+const app = createServer(async (request, response) => {
   const { method, url, headers } = request;
   const { pathname } = new URL(url, `http://${headers.host}`);
 
@@ -58,93 +58,54 @@ const app = createServer((request, response) => {
     }
 
     if (method === "POST") {
-      const BODY_MAX_SIZE = 1024 * 10;
-      let body = "";
-      let isAborted = false;
+      try {
+        const data = await readJsonBody(request);
 
-      request.on("data", (chunk) => {
-        if (isAborted) return;
+        const name = data.name?.trim();
+        const number = data.number?.trim();
 
-        body += chunk.toString();
-
-        if (body.length > BODY_MAX_SIZE) {
-          isAborted = true;
-
-          request.destroy();
-
-          sendJSONResponse(response, 413, { error: "payload too large" });
-        }
-      });
-
-      request.on("error", (error) => {
-        if (isAborted) return;
-
-        isAborted = true;
-
-        console.error("Stream transfer error:", error);
-
-        request.destroy();
-
-        sendJSONResponse(response, 400, { error: "bad request stream" });
-
-        return;
-      });
-
-      request.on("end", () => {
-        if (isAborted) return;
-
-        try {
-          const data = JSON.parse(body);
-
-          if (!data.name) {
-            sendJSONResponse(response, 400, {
-              error: "name must be present",
-            });
-
-            return;
-          }
-
-          if (!data.number) {
-            sendJSONResponse(response, 400, {
-              error: "number must be present",
-            });
-
-            return;
-          }
-
-          {
-            const isDuplicateName = phonebook.some(
-              (person) => person.name.toLowerCase() === data.name.toLowerCase(),
-            );
-
-            if (isDuplicateName) {
-              sendJSONResponse(response, 400, {
-                error: "name must be unique",
-              });
-
-              return;
-            }
-          }
-
-          const newPerson = {
-            ...data,
-            id:
-              Math.random().toString(36).slice(2) +
-              Math.random().toString(36).slice(2),
-          };
-
-          phonebook.push(newPerson);
-
-          sendJSONResponse(response, 201, newPerson);
-
-          return;
-        } catch (err) {
-          sendJSONResponse(response, 400, { error: "malformed json" });
+        if (!name) {
+          sendJSONResponse(response, 400, {
+            error: "name must be present",
+          });
 
           return;
         }
-      });
 
+        if (!number) {
+          sendJSONResponse(response, 400, {
+            error: "number must be present",
+          });
+
+          return;
+        }
+
+        const isDuplicateName = phonebook.some(
+          (person) => person.name.toLowerCase() === data.name.toLowerCase(),
+        );
+
+        if (isDuplicateName) {
+          sendJSONResponse(response, 400, {
+            error: "name must be unique",
+          });
+
+          return;
+        }
+
+        const newPerson = {
+          name,
+          number,
+          id:
+            Math.random().toString(36).slice(2) +
+            Math.random().toString(36).slice(2),
+        };
+
+        phonebook.push(newPerson);
+
+        sendJSONResponse(response, 201, newPerson);
+      } catch (error) {
+        sendJSONResponse(response, error.status, { error: error.message });
+      }
       return;
     }
   }
@@ -191,6 +152,48 @@ const app = createServer((request, response) => {
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}...`);
 });
+
+function readJsonBody(request) {
+  return new Promise((resolve, reject) => {
+    const BODY_MAX_SIZE = 1024 * 10;
+    let isAborted = false;
+    let body = "";
+
+    request.on("data", (chunk) => {
+      if (isAborted) return;
+
+      body += chunk.toString();
+
+      if (body.length > BODY_MAX_SIZE) {
+        isAborted = true;
+        request.destroy();
+        reject({ status: 413, message: "payload too large" });
+      }
+    });
+
+    request.on("error", (error) => {
+      if (isAborted) return;
+
+      isAborted = true;
+
+      console.error("Stream transfer error:", error);
+      request.destroy();
+
+      reject({ status: 400, message: "bad request stream" });
+    });
+
+    request.on("end", () => {
+      if (isAborted) return;
+
+      try {
+        const jsonBody = JSON.parse(body);
+        resolve(jsonBody);
+      } catch {
+        reject({ status: 400, message: "malformed json" });
+      }
+    });
+  });
+}
 
 function sendJSONResponse(response, statusCode, body) {
   response.writeHead(statusCode, { "Content-Type": "application/json" });
