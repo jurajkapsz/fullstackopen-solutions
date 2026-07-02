@@ -29,6 +29,8 @@ const app = createServer(async (request, response) => {
   const { method, url, headers } = request;
   const { pathname } = new URL(url, `http://${headers.host}`);
 
+  logger(request, response);
+
   if (pathname === "/") {
     sendJSONResponse(response, 200, {
       message: "Welcome to Phonebook REST API server.",
@@ -187,6 +189,7 @@ function readJsonBody(request) {
 
       try {
         const jsonBody = JSON.parse(body);
+        request.body = jsonBody;
         resolve(jsonBody);
       } catch {
         reject({ status: 400, message: "malformed json" });
@@ -198,4 +201,22 @@ function readJsonBody(request) {
 function sendJSONResponse(response, statusCode, body) {
   response.writeHead(statusCode, { "Content-Type": "application/json" });
   response.end(JSON.stringify(body));
+}
+
+function logger(request, response) {
+  const start = Date.now();
+
+  response.on("finish", () => {
+    const duration = Date.now() - start;
+
+    const payload = request.body
+      ? JSON.stringify(request.body, function redactValues(key, value) {
+          return key ? "[REDACTED]" : value;
+        })
+      : "";
+
+    console.log(
+      `${request.method} ${request.url} ${response.statusCode} ${duration}ms ${payload}`,
+    );
+  });
 }
