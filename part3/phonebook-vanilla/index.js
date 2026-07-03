@@ -132,6 +132,38 @@ const app = createServer(async (request, response) => {
         return;
       }
 
+      if (method === "PUT") {
+        try {
+          const data = await readJsonBody(request);
+
+          const number = data.number?.trim();
+
+          if (!number) {
+            sendJSONResponse(response, 400, {
+              error: "number must be present",
+            });
+
+            return;
+          }
+
+          const person = phonebook.find((person) => person.id === id);
+
+          if (!person) {
+            sendJSONResponse(response, 404, { error: "person not found" });
+            return;
+          }
+
+          person.number = number;
+
+          sendJSONResponse(response, 200, person);
+          return;
+        } catch (error) {
+          sendJSONResponse(response, error.status || 500, {
+            error: error.message,
+          });
+        }
+      }
+
       if (method === "DELETE") {
         const personIndex = phonebook.findIndex((person) => person.id === id);
 
