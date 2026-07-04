@@ -9,7 +9,7 @@ const app = createServer(async (request, response) => {
 
   logger(request, response);
 
-  if (pathname === "/") {
+  if (pathname === "/" && method === "GET") {
     sendJSONResponse(response, 200, {
       message: "Welcome to Phonebook REST API server.",
     });
