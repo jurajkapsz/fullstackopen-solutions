@@ -67,7 +67,7 @@ app.post("/api/persons", (request, response, next) => {
 
   newContact
     .save()
-    .then((savedContact) => response.json(savedContact))
+    .then((savedContact) => response.status(201).json(savedContact))
     .catch(next);
 });
 
