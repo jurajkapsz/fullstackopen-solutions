@@ -1,6 +1,8 @@
 const express = require("express");
 const mongoose = require("mongoose");
 
+require("dotenv").config({ quiet: true });
+
 const app = express();
 
 const blogSchema = mongoose.Schema({
@@ -10,14 +12,22 @@ const blogSchema = mongoose.Schema({
   likes: Number,
 });
 
+blogSchema.set("toJSON", {
+  transform: (_document, returnedObject) => {
+    returnedObject.id = returnedObject._id.toString();
+    delete returnedObject._id;
+    delete returnedObject.__v;
+  },
+});
+
 const Blog = mongoose.model("Blog", blogSchema);
 
-const mongoUrl = "mongodb://localhost/bloglist";
+const mongoUrl = `mongodb+srv://${process.env.MONGODB_USERNAME}:${process.env.MONGODB_PASSWORD}@${process.env.MONGODB_URI}`;
 mongoose.connect(mongoUrl, { family: 4 });
 
 app.use(express.json());
 
-app.get("/api/blogs", (request, response) => {
+app.get("/api/blogs", (_request, response) => {
   Blog.find({}).then((blogs) => {
     response.json(blogs);
   });
