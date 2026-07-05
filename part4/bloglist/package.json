@@ -1,0 +1,13 @@
+{
+  "name": "bloglist",
+  "version": "1.0.0",
+  "description": "Full Stack Open part 4 bloglist exercises.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "Juraj Kapsz <hi@jurajkapsz.sk>",
+  "license": "ISC",
+  "type": "commonjs"
+}
