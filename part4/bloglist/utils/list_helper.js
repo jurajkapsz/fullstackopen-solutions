@@ -24,4 +24,15 @@ const mostBlogs = (blogs) => {
   return result;
 };
 
-module.exports = { dummy, totalLikes, favoriteBlog, mostBlogs };
+const mostLikes = (blogs) => {
+  const authors = blogs.map(({ author, likes }) => ({ author, likes }));
+
+  return (
+    authors.reduce(
+      (acc, author) => (author.likes > acc.likes ? author : acc),
+      authors[0],
+    ) || null
+  );
+};
+
+module.exports = { dummy, totalLikes, favoriteBlog, mostBlogs, mostLikes };
