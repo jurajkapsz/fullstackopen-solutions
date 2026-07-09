@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+msg_file="$1"
+
+subject=$(head -n1 "$msg_file")
+
+# Strip comments and blank lines after the subject
+body=$(
+    tail -n +2 "$msg_file" \
+    | sed '/^#/d' \
+    | sed '/^[[:space:]]*$/d'
+)
+
+if [[ $subject == *"exercise solution" ]] && [[ -z $body ]]; then
+    echo "Error: exercise solution commit requires a commit message body."
+    exit 1
+fi
+
