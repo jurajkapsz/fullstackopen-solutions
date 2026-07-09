@@ -112,10 +112,16 @@ These rules apply only to the subject line, not the body:
 - The body is optional.
 - The body is separated from the subject by a blank line.
 - The body may use normal readable sentences with standard capitalization and punctuation.
+- If a commit subject ends with `exercise solution`, the commit message body should be non-empty and include a brief description of the exercise or added context.
 
 ### Examples
 
-- `feat(part2): implement 2.11 exercise solution`
+- ```text
+  feat(part4): implement 4.1 exercise solution
+
+  Implement the bloglist app based on the given blueprint code.
+  ```
+
 - `docs(curriculum): add part2d markdown version`
 - `build(part2): add axios dependency to phonebook`
 - `chore(part2): setup json server and initial data for phonebook`
