@@ -61,6 +61,16 @@ describe("GET /api/blogs", () => {
     assert.strictEqual(response.body.length, initialBlogs.length);
   });
 
+  test("all blog posts have id property", async () => {
+    const response = await api.get("/api/blogs");
+
+    assert.ok(response.body.every(blogPostHasId));
+
+    function blogPostHasId(blogPost) {
+      return Object.hasOwn(blogPost, "id");
+    }
+  });
+
   after(async () => {
     await mongoose.connection.close();
   });
