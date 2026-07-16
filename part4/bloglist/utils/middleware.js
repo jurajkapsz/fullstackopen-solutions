@@ -5,6 +5,16 @@ const unknownEndpoint = (_request, response) => {
 };
 
 const errorHandler = (error, _request, response, _next) => {
+  // Malformed JSON error
+  if (
+    error.status === 400 &&
+    "body" in error &&
+    error.type === "entity.parse.failed"
+  ) {
+    logger.error("ERROR: malformed json");
+    return response.status(400).json({ error: "malformed json" });
+  }
+
   // Invalid ID format error
   if (error.name === "CastError" && error.kind === "ObjectId") {
     logger.error(`ERROR: malformed id ${error.stringValue}`);
