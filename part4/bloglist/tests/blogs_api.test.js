@@ -92,6 +92,20 @@ describe("POST /api/blogs", () => {
 
     assert.deepStrictEqual(savedBlogPost.body, { ...newBlogPost, id });
   });
+
+  test("likes defaults to 0 if missing", async () => {
+    const newBlogPostWithoutLikesProperty = {
+      title: "Blog Title",
+      author: "Blog Author",
+      url: "https://blog.example.test/",
+    };
+
+    const savedBlogPost = await api
+      .post(BLOGS_API_URL)
+      .send(newBlogPostWithoutLikesProperty);
+
+    assert.strictEqual(savedBlogPost.body.likes, 0);
+  });
 });
 
 after(async () => {
