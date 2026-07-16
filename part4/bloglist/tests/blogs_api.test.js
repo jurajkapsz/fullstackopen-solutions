@@ -7,6 +7,7 @@ const Blog = require("../models/blog");
 
 const api = supertest(app);
 
+const BLOGS_API_URL = "/api/blogs";
 const initialBlogs = [
   {
     title: "React patterns",
@@ -46,15 +47,15 @@ const initialBlogs = [
   },
 ];
 
-describe("GET /api/blogs", () => {
-  beforeEach(async () => {
-    await Blog.deleteMany({});
-    await Blog.insertMany(initialBlogs);
-  });
+beforeEach(async () => {
+  await Blog.deleteMany({});
+  await Blog.insertMany(initialBlogs);
+});
 
+describe("GET /api/blogs", () => {
   test("returns all blogs as JSON", async () => {
     const response = await api
-      .get("/api/blogs")
+      .get(BLOGS_API_URL)
       .expect(200)
       .expect("Content-Type", /application\/json/);
 
@@ -62,7 +63,7 @@ describe("GET /api/blogs", () => {
   });
 
   test("all blog posts have id property", async () => {
-    const response = await api.get("/api/blogs");
+    const response = await api.get(BLOGS_API_URL);
 
     assert.ok(response.body.every(blogPostHasId));
 
@@ -70,8 +71,29 @@ describe("GET /api/blogs", () => {
       return Object.hasOwn(blogPost, "id");
     }
   });
+});
 
-  after(async () => {
-    await mongoose.connection.close();
+describe("POST /api/blogs", () => {
+  test("new blog post is saved correctly", async () => {
+    const newBlogPost = {
+      title: "New Title",
+      author: "New Author",
+      url: "https://blog.example.test/",
+      likes: 111,
+    };
+
+    const savedBlogPost = await api
+      .post(BLOGS_API_URL)
+      .send(newBlogPost)
+      .expect(201)
+      .expect("Content-Type", /application\/json/);
+
+    const { id } = savedBlogPost.body;
+
+    assert.deepStrictEqual(savedBlogPost.body, { ...newBlogPost, id });
   });
+});
+
+after(async () => {
+  await mongoose.connection.close();
 });
