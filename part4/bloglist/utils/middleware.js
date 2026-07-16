@@ -1,5 +1,9 @@
 const logger = require("./logger");
 
+const unknownEndpoint = (_request, response) => {
+  response.status(404).json({ error: "unknown endpoint" });
+};
+
 const errorHandler = (error, _request, response, _next) => {
   // Resource validation error
   if (error.name === "ValidationError") {
@@ -11,4 +15,4 @@ const errorHandler = (error, _request, response, _next) => {
   response.status(500).json({ error: "internal server error" });
 };
 
-module.exports = { errorHandler };
+module.exports = { errorHandler, unknownEndpoint };
