@@ -128,6 +128,24 @@ describe("POST /api/blogs", () => {
   });
 });
 
+describe("DELETE /api/blogs/:id", () => {
+  test("deletes a blog post", async () => {
+    const blogPosts = await api.get(BLOGS_API_URL).expect(200);
+    const [blogPostToDelete] = blogPosts.body;
+
+    await api.delete(`${BLOGS_API_URL}/${blogPostToDelete.id}`).expect(204);
+    const blogPostsAfterDelete = await api.get(BLOGS_API_URL);
+
+    assert.ok(
+      !blogPostsAfterDelete.body.some(({ id }) => id === blogPostToDelete.id),
+    );
+    assert.strictEqual(
+      blogPosts.body.length - 1,
+      blogPostsAfterDelete.body.length,
+    );
+  });
+});
+
 after(async () => {
   await mongoose.connection.close();
 });

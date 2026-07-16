@@ -5,6 +5,12 @@ const unknownEndpoint = (_request, response) => {
 };
 
 const errorHandler = (error, _request, response, _next) => {
+  // Invalid ID format error
+  if (error.name === "CastError" && error.kind === "ObjectId") {
+    logger.error(`ERROR: malformed id ${error.stringValue}`);
+    return response.status(400).json({ error: "malformed id" });
+  }
+
   // Resource validation error
   if (error.name === "ValidationError") {
     return response.status(400).json({ error: error.message });
