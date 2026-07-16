@@ -106,6 +106,26 @@ describe("POST /api/blogs", () => {
 
     assert.strictEqual(savedBlogPost.body.likes, 0);
   });
+
+  test("returns 400 if title is missing", async () => {
+    const newBlogPostWithoutTitle = {
+      author: "Blog Author",
+      url: "https://blog.example.test/",
+      likes: 10,
+    };
+
+    await api.post(BLOGS_API_URL).send(newBlogPostWithoutTitle).expect(400);
+  });
+
+  test("returns 400 if url is missing", async () => {
+    const newBlogPostWithoutUrl = {
+      title: "Blog Title",
+      author: "Blog Author",
+      likes: 10,
+    };
+
+    await api.post(BLOGS_API_URL).send(newBlogPostWithoutUrl).expect(400);
+  });
 });
 
 after(async () => {
