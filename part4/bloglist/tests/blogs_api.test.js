@@ -146,6 +146,32 @@ describe("DELETE /api/blogs/:id", () => {
   });
 });
 
+describe("PUT /api/blogs/:id", () => {
+  test("updates an existing blog post", async () => {
+    const newLikes = 1234;
+
+    const blogPosts = await api.get(BLOGS_API_URL).expect(200);
+    const [blogPostToUpdate] = blogPosts.body;
+
+    const updatedBlogPost = await api
+      .put(`${BLOGS_API_URL}/${blogPostToUpdate.id}`)
+      .send({ likes: newLikes })
+      .expect(200)
+      .expect("Content-Type", /application\/json/);
+
+    assert.deepStrictEqual(updatedBlogPost.body, {
+      ...blogPostToUpdate,
+      likes: newLikes,
+    });
+  });
+
+  test("returns 404 when blog post does not exist", async () => {
+    const nonExistingBlogId = new mongoose.Types.ObjectId().toString();
+
+    await api.put(`${BLOGS_API_URL}/${nonExistingBlogId}`).send().expect(404);
+  });
+});
+
 after(async () => {
   await mongoose.connection.close();
 });

@@ -1,4 +1,5 @@
 const logger = require("./logger");
+const { NotFoundError } = require("./errors");
 
 const unknownEndpoint = (_request, response) => {
   response.status(404).json({ error: "unknown endpoint" });
@@ -19,6 +20,11 @@ const errorHandler = (error, _request, response, _next) => {
   if (error.name === "CastError" && error.kind === "ObjectId") {
     logger.error(`ERROR: malformed id ${error.stringValue}`);
     return response.status(400).json({ error: "malformed id" });
+  }
+
+  // Resource not found error
+  if (error instanceof NotFoundError) {
+    return response.status(error.status).json({ error: error.message });
   }
 
   // Resource validation error
