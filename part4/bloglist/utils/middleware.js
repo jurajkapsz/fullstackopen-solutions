@@ -32,6 +32,12 @@ const errorHandler = (error, _request, response, _next) => {
     return response.status(400).json({ error: error.message });
   }
 
+  // Unique field constraint error
+  if (error.code === 11000) {
+    const [field] = Object.keys(error.keyValue);
+    return response.status(400).json({ error: `${field} must be unique` });
+  }
+
   // Default error
   logger.error("ERROR: HTTP 500: Internal Server Error");
   response.status(500).json({ error: "internal server error" });

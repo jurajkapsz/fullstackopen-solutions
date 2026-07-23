@@ -1,0 +1,131 @@
+const { describe, test, beforeEach, after } = require("node:test");
+const assert = require("node:assert");
+const supertest = require("supertest");
+const mongoose = require("mongoose");
+const app = require("../app");
+const User = require("../models/user");
+
+const api = supertest(app);
+
+const USERS_API_URL = "/api/users";
+const initialUsers = [
+  {
+    name: "User 1",
+    username: "username1",
+    password: "password1",
+  },
+  {
+    name: "User 2",
+    username: "username2",
+    password: "password2",
+  },
+  {
+    name: "User 3",
+    username: "username3",
+    password: "password3",
+  },
+];
+
+beforeEach(async () => {
+  await User.deleteMany({});
+  await User.insertMany(initialUsers);
+});
+
+describe("Users API", () => {
+  test("username is required", async () => {
+    const userDataWithoutUsername = {
+      password: "password",
+    };
+
+    const response = await api
+      .post(USERS_API_URL)
+      .send(userDataWithoutUsername)
+      .expect(400);
+
+    assert.match(response.body.error, /username/);
+    assert.match(response.body.error, /required/);
+  });
+
+  test("password is required", async () => {
+    const userDataWithoutPassword = {
+      username: "username",
+    };
+
+    const response = await api
+      .post(USERS_API_URL)
+      .send(userDataWithoutPassword)
+      .expect(400);
+
+    assert.match(response.body.error, /password/);
+    assert.match(response.body.error, /required/);
+  });
+
+  test("username has a min length of 3 constraint", async () => {
+    const validUsername = "username";
+    const invalidUsername = "u";
+    const password = "password";
+
+    await api
+      .post(USERS_API_URL)
+      .send({ username: validUsername, password })
+      .expect(201);
+
+    const response = await api
+      .post(USERS_API_URL)
+      .send({ username: invalidUsername, password })
+      .expect(400);
+
+    assert.match(response.body.error, /username/);
+    assert.match(response.body.error, /must be at least/);
+  });
+
+  test("password has a min length of 3 constraint", async () => {
+    const username = "username";
+    const validPassword = "password";
+    const invalidPassword = "p";
+
+    await api
+      .post(USERS_API_URL)
+      .send({ username, password: validPassword })
+      .expect(201);
+
+    const response = await api
+      .post(USERS_API_URL)
+      .send({ username, password: invalidPassword })
+      .expect(400);
+
+    assert.match(response.body.error, /password/);
+    assert.match(response.body.error, /must be at least/);
+  });
+
+  test("username is unique", async () => {
+    const theSameUser = {
+      username: "username",
+      password: "password",
+    };
+
+    await api.post(USERS_API_URL).send(theSameUser).expect(201);
+
+    const response = await api
+      .post(USERS_API_URL)
+      .send(theSameUser)
+      .expect(400);
+
+    assert.match(response.body.error, /username/);
+    assert.match(response.body.error, /unique/);
+  });
+
+  test("invalid user is not created", async () => {
+    const before = await User.countDocuments();
+    const invalidUserData = { username: "a", password: "b" };
+
+    await api.post(USERS_API_URL).send(invalidUserData).expect(400);
+    const after = await User.countDocuments();
+
+    assert.strictEqual(before, after);
+  });
+});
+
+after(async () => {
+  await mongoose.connection.close();
+});
