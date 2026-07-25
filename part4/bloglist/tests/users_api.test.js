@@ -124,6 +124,35 @@ describe("Users API", () => {
 
     assert.strictEqual(before, after);
   });
+
+  test("returns users with their blogs populated", async () => {
+    await User.deleteMany({});
+
+    const name = "name";
+    const username = "username";
+    const password = "password";
+
+    const user = await api
+      .post(USERS_API_URL)
+      .send({ name, username, password })
+      .expect(201);
+
+    const title = "Title";
+    const url = "https://blog.example.com";
+    const author = "Blog Author";
+
+    await api
+      .post("/api/blogs")
+      .send({ title, url, author, user: user.body.id })
+      .expect(201);
+
+    const response = await api.get(USERS_API_URL);
+    const [userWithBlogData] = response.body;
+
+    assert.strictEqual(userWithBlogData.blogs[0].title, title);
+    assert.strictEqual(userWithBlogData.blogs[0].url, url);
+    assert.strictEqual(userWithBlogData.blogs[0].author, author);
+  });
 });
 
 after(async () => {

@@ -4,6 +4,7 @@ const supertest = require("supertest");
 const mongoose = require("mongoose");
 const app = require("../app");
 const Blog = require("../models/blog");
+const User = require("../models/user");
 
 const api = supertest(app);
 
@@ -30,7 +31,7 @@ const initialBlogs = [
   {
     title: "First class tests",
     author: "Robert C. Martin",
-    url: "http://blog.cleancoder.com/uncle-bob/2017/05/05/TestDefinitions.htmll",
+    url: "http://blog.cleancoder.com/uncle-bob/2017/05/05/TestDefinitions.html",
     likes: 10,
   },
   {
@@ -50,6 +51,7 @@ const initialBlogs = [
 beforeEach(async () => {
   await Blog.deleteMany({});
   await Blog.insertMany(initialBlogs);
+  await User.deleteMany({});
 });
 
 describe("GET /api/blogs", () => {
@@ -70,6 +72,36 @@ describe("GET /api/blogs", () => {
     function blogPostHasId(blogPost) {
       return Object.hasOwn(blogPost, "id");
     }
+  });
+
+  test("returns blogs with creator details", async () => {
+    await Blog.deleteMany({});
+
+    const name = "name00";
+    const username = "username00";
+    const password = "password";
+
+    const user = await api
+      .post("/api/users")
+      .send({ name, username, password })
+      .expect(201);
+
+    await api
+      .post(BLOGS_API_URL)
+      .send({
+        title: "Title",
+        url: "https://blog.example.com",
+        author: "Blog Author",
+        likes: 0,
+        user: user.body.id,
+      })
+      .expect(201);
+
+    const response = await api.get(BLOGS_API_URL);
+    const [blogWithUserData] = response.body;
+
+    assert.strictEqual(blogWithUserData.user.name, name);
+    assert.strictEqual(blogWithUserData.user.username, username);
   });
 });
 
