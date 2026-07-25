@@ -2,12 +2,14 @@ const { describe, test, beforeEach, after } = require("node:test");
 const assert = require("node:assert");
 const supertest = require("supertest");
 const mongoose = require("mongoose");
+const jwt = require("jsonwebtoken");
 const app = require("../app");
 const User = require("../models/user");
 
 const api = supertest(app);
 
 const USERS_API_URL = "/api/users";
+const LOGIN_API_URL = "/api/login";
 const initialUsers = [
   {
     name: "User 1",
@@ -29,6 +31,45 @@ const initialUsers = [
 beforeEach(async () => {
   await User.deleteMany({});
   await User.insertMany(initialUsers);
+});
+
+describe("POST /api/login", () => {
+  test("user can log in successfully", async () => {
+    const name = "name";
+    const username = "username";
+    const password = "password";
+
+    const user = await api
+      .post(USERS_API_URL)
+      .send({ name, username, password })
+      .expect(201);
+
+    const response = await api
+      .post(LOGIN_API_URL)
+      .send({ username, password })
+      .expect(200);
+
+    const { body: loggedInUser } = response;
+    const { token } = loggedInUser;
+
+    assert.strictEqual(loggedInUser.name, name);
+    assert.strictEqual(loggedInUser.username, username);
+    assert.ok(token);
+
+    const userToken = jwt.verify(token, process.env.SECRET);
+
+    assert.strictEqual(userToken.username, username);
+    assert.strictEqual(userToken.id, user.body.id);
+  });
+
+  test("invalid credentials return 401 with an error message", async () => {
+    const response = await api
+      .post(LOGIN_API_URL)
+      .send({ username: "unknown", password: "unknown" })
+      .expect(401);
+
+    assert.match(response.body.error, /invalid/);
+  });
 });
 
 describe("Users API", () => {
