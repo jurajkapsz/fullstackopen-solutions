@@ -5,7 +5,11 @@ const loginRouter = require("./controllers/login");
 const blogsRouter = require("./controllers/blogs");
 const usersRouter = require("./controllers/users");
 const logger = require("./utils/logger");
-const { errorHandler, unknownEndpoint } = require("./utils/middleware");
+const {
+  tokenExtractor,
+  errorHandler,
+  unknownEndpoint,
+} = require("./utils/middleware");
 
 const app = express();
 
@@ -19,6 +23,7 @@ mongoose
   });
 
 app.use(express.json());
+app.use(tokenExtractor);
 app.use("/api/login", loginRouter);
 app.use("/api/blogs", blogsRouter);
 app.use("/api/users", usersRouter);

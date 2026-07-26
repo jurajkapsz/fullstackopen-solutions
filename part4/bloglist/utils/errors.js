@@ -5,4 +5,11 @@ class NotFoundError extends Error {
   }
 }
 
-module.exports = { NotFoundError };
+class UnauthorizedError extends Error {
+  constructor(message = "unauthorized") {
+    super(message);
+    this.status = 401;
+  }
+}
+
+module.exports = { NotFoundError, UnauthorizedError };

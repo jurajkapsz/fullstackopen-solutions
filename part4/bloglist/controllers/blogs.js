@@ -1,7 +1,8 @@
 const blogsRouter = require("express").Router();
 const Blog = require("../models/blog");
 const User = require("../models/user");
-const { NotFoundError } = require("../utils/errors");
+const { NotFoundError, UnauthorizedError } = require("../utils/errors");
+const jwt = require("jsonwebtoken");
 
 blogsRouter.get("/", async (_request, response) => {
   const blogs = await Blog.find({}).populate("user", { name: 1, username: 1 });
@@ -10,20 +11,20 @@ blogsRouter.get("/", async (_request, response) => {
 
 blogsRouter.post("/", async (request, response, next) => {
   try {
-    const user = await User.findOne({});
-    const blogData = { ...request.body };
+    const { token } = request;
 
-    if (user) {
-      blogData.user = user._id;
-    }
+    if (!token) throw new UnauthorizedError();
 
-    const blog = new Blog(blogData);
+    const userToken = jwt.verify(token, process.env.SECRET);
+    const user = await User.findById(userToken.id);
+
+    if (!user) throw new UnauthorizedError();
+
+    const blog = new Blog({ ...request.body, user: user._id });
     const savedBlog = await blog.save();
 
-    if (user) {
-      user.blogs = user.blogs.concat(savedBlog._id);
-      await user.save();
-    }
+    user.blogs = user.blogs.concat(savedBlog._id);
+    await user.save();
 
     response.status(201).json(savedBlog);
   } catch (error) {

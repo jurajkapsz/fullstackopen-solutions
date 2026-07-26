@@ -1,5 +1,20 @@
 const logger = require("./logger");
-const { NotFoundError } = require("./errors");
+const { NotFoundError, UnauthorizedError } = require("./errors");
+
+const tokenExtractor = (request, _response, next) => {
+  const auth = request.get("authorization");
+
+  if (!auth) return next();
+
+  const TOKEN_REGEX = /^bearer\s+(?<token>\S+)\s*$/i;
+  const match = TOKEN_REGEX.exec(auth);
+
+  if (!match) return next();
+
+  request.token = match.groups.token;
+
+  next();
+};
 
 const unknownEndpoint = (_request, response) => {
   response.status(404).json({ error: "unknown endpoint" });
@@ -38,9 +53,19 @@ const errorHandler = (error, _request, response, _next) => {
     return response.status(400).json({ error: `${field} must be unique` });
   }
 
+  // Invalid JWT token error
+  if (error.name === "JsonWebTokenError") {
+    return response.status(401).json({ error: "invalid token" });
+  }
+
+  // Unauthorized error
+  if (error instanceof UnauthorizedError) {
+    return response.status(error.status).json({ error: error.message });
+  }
+
   // Default error
   logger.error("ERROR: HTTP 500: Internal Server Error");
   response.status(500).json({ error: "internal server error" });
 };
 
-module.exports = { errorHandler, unknownEndpoint };
+module.exports = { tokenExtractor, errorHandler, unknownEndpoint };

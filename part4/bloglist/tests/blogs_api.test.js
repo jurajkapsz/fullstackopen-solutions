@@ -1,14 +1,10 @@
 const { describe, test, beforeEach, after } = require("node:test");
 const assert = require("node:assert");
-const supertest = require("supertest");
 const mongoose = require("mongoose");
-const app = require("../app");
 const Blog = require("../models/blog");
 const User = require("../models/user");
+const { api, createLoggedInUser, BLOGS_API_URL } = require("./test_helper");
 
-const api = supertest(app);
-
-const BLOGS_API_URL = "/api/blogs";
 const initialBlogs = [
   {
     title: "React patterns",
@@ -77,36 +73,31 @@ describe("GET /api/blogs", () => {
   test("returns blogs with creator details", async () => {
     await Blog.deleteMany({});
 
-    const name = "name00";
-    const username = "username00";
-    const password = "password";
-
-    const user = await api
-      .post("/api/users")
-      .send({ name, username, password })
-      .expect(201);
+    const user = await createLoggedInUser();
 
     await api
       .post(BLOGS_API_URL)
+      .set("Authorization", `Bearer ${user.token}`)
       .send({
         title: "Title",
         url: "https://blog.example.com",
         author: "Blog Author",
         likes: 0,
-        user: user.body.id,
       })
       .expect(201);
 
     const response = await api.get(BLOGS_API_URL);
     const [blogWithUserData] = response.body;
 
-    assert.strictEqual(blogWithUserData.user.name, name);
-    assert.strictEqual(blogWithUserData.user.username, username);
+    assert.strictEqual(blogWithUserData.user.name, user.name);
+    assert.strictEqual(blogWithUserData.user.username, user.username);
   });
 });
 
 describe("POST /api/blogs", () => {
   test("new blog post is saved correctly", async () => {
+    const user = await createLoggedInUser();
+
     const newBlogPost = {
       title: "New Title",
       author: "New Author",
@@ -114,18 +105,36 @@ describe("POST /api/blogs", () => {
       likes: 111,
     };
 
-    const savedBlogPost = await api
+    const savedBlogPostResponse = await api
       .post(BLOGS_API_URL)
+      .set("Authorization", `Bearer ${user.token}`)
       .send(newBlogPost)
       .expect(201)
       .expect("Content-Type", /application\/json/);
 
-    const { id } = savedBlogPost.body;
+    // eslint-disable-next-line no-unused-vars
+    const { id, ...savedBlogPost } = savedBlogPostResponse.body;
 
-    assert.deepStrictEqual(savedBlogPost.body, { ...newBlogPost, id });
+    assert.deepStrictEqual(savedBlogPost, {
+      ...newBlogPost,
+      user: user.id,
+    });
+  });
+
+  test("rejects blog creation without a token", async () => {
+    const newBlogPost = {
+      title: "New Title",
+      author: "New Author",
+      url: "https://blog.example.test/",
+      likes: 111,
+    };
+
+    await api.post(BLOGS_API_URL).send(newBlogPost).expect(401);
   });
 
   test("likes defaults to 0 if missing", async () => {
+    const user = await createLoggedInUser();
+
     const newBlogPostWithoutLikesProperty = {
       title: "Blog Title",
       author: "Blog Author",
@@ -134,29 +143,42 @@ describe("POST /api/blogs", () => {
 
     const savedBlogPost = await api
       .post(BLOGS_API_URL)
+      .set("Authorization", `Bearer ${user.token}`)
       .send(newBlogPostWithoutLikesProperty);
 
     assert.strictEqual(savedBlogPost.body.likes, 0);
   });
 
   test("returns 400 if title is missing", async () => {
+    const user = await createLoggedInUser();
+
     const newBlogPostWithoutTitle = {
       author: "Blog Author",
       url: "https://blog.example.test/",
       likes: 10,
     };
 
-    await api.post(BLOGS_API_URL).send(newBlogPostWithoutTitle).expect(400);
+    await api
+      .post(BLOGS_API_URL)
+      .set("Authorization", `Bearer ${user.token}`)
+      .send(newBlogPostWithoutTitle)
+      .expect(400);
   });
 
   test("returns 400 if url is missing", async () => {
+    const user = await createLoggedInUser();
+
     const newBlogPostWithoutUrl = {
       title: "Blog Title",
       author: "Blog Author",
       likes: 10,
     };
 
-    await api.post(BLOGS_API_URL).send(newBlogPostWithoutUrl).expect(400);
+    await api
+      .post(BLOGS_API_URL)
+      .set("Authorization", `Bearer ${user.token}`)
+      .send(newBlogPostWithoutUrl)
+      .expect(400);
   });
 });
 

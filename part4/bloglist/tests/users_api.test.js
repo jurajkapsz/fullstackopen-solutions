@@ -1,15 +1,16 @@
 const { describe, test, beforeEach, after } = require("node:test");
 const assert = require("node:assert");
-const supertest = require("supertest");
 const mongoose = require("mongoose");
 const jwt = require("jsonwebtoken");
-const app = require("../app");
 const User = require("../models/user");
+const {
+  api,
+  createLoggedInUser,
+  BLOGS_API_URL,
+  USERS_API_URL,
+  LOGIN_API_URL,
+} = require("./test_helper");
 
-const api = supertest(app);
-
-const USERS_API_URL = "/api/users";
-const LOGIN_API_URL = "/api/login";
 const initialUsers = [
   {
     name: "User 1",
@@ -169,22 +170,16 @@ describe("Users API", () => {
   test("returns users with their blogs populated", async () => {
     await User.deleteMany({});
 
-    const name = "name";
-    const username = "username";
-    const password = "password";
-
-    const user = await api
-      .post(USERS_API_URL)
-      .send({ name, username, password })
-      .expect(201);
+    const user = await createLoggedInUser();
 
     const title = "Title";
     const url = "https://blog.example.com";
     const author = "Blog Author";
 
     await api
-      .post("/api/blogs")
-      .send({ title, url, author, user: user.body.id })
+      .post(BLOGS_API_URL)
+      .set("Authorization", `Bearer ${user.token}`)
+      .send({ title, url, author })
       .expect(201);
 
     const response = await api.get(USERS_API_URL);
