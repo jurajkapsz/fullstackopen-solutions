@@ -1,8 +1,6 @@
 const blogsRouter = require("express").Router();
 const Blog = require("../models/blog");
-const User = require("../models/user");
 const { NotFoundError, UnauthorizedError } = require("../utils/errors");
-const jwt = require("jsonwebtoken");
 
 blogsRouter.get("/", async (_request, response) => {
   const blogs = await Blog.find({}).populate("user", { name: 1, username: 1 });
@@ -11,12 +9,7 @@ blogsRouter.get("/", async (_request, response) => {
 
 blogsRouter.post("/", async (request, response, next) => {
   try {
-    const { token } = request;
-
-    if (!token) throw new UnauthorizedError();
-
-    const userToken = jwt.verify(token, process.env.SECRET);
-    const user = await User.findById(userToken.id);
+    const { user } = request;
 
     if (!user) throw new UnauthorizedError();
 
@@ -60,18 +53,18 @@ blogsRouter.put("/:id", async (request, response, next) => {
 
 blogsRouter.delete("/:id", async (request, response, next) => {
   try {
-    const { token } = request;
+    const { user } = request;
 
-    if (!token) throw new UnauthorizedError();
+    if (!user) throw new UnauthorizedError();
 
-    const userToken = jwt.verify(token, process.env.SECRET);
     const blogToDelete = await Blog.findById(request.params.id);
 
     if (!blogToDelete) return response.status(204).send();
 
-    if (!blogToDelete.user) throw new UnauthorizedError();
-
-    if (userToken.id !== blogToDelete.user.toString())
+    if (
+      !blogToDelete.user ||
+      user._id.toString() !== blogToDelete.user.toString()
+    )
       throw new UnauthorizedError();
 
     await blogToDelete.deleteOne();

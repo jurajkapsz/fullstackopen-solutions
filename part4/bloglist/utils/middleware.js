@@ -1,3 +1,5 @@
+const jwt = require("jsonwebtoken");
+const User = require("../models/user");
 const logger = require("./logger");
 const { NotFoundError, UnauthorizedError } = require("./errors");
 
@@ -14,6 +16,25 @@ const tokenExtractor = (request, _response, next) => {
   request.token = match.groups.token;
 
   next();
+};
+
+const userExtractor = async (request, _response, next) => {
+  const { token } = request;
+
+  if (!token) return next();
+
+  try {
+    const userToken = jwt.verify(token, process.env.SECRET);
+    const user = await User.findById(userToken.id);
+
+    if (!user) throw new UnauthorizedError();
+
+    request.user = user;
+
+    next();
+  } catch (error) {
+    next(error);
+  }
 };
 
 const unknownEndpoint = (_request, response) => {
@@ -68,4 +89,9 @@ const errorHandler = (error, _request, response, _next) => {
   response.status(500).json({ error: "internal server error" });
 };
 
-module.exports = { tokenExtractor, errorHandler, unknownEndpoint };
+module.exports = {
+  tokenExtractor,
+  userExtractor,
+  errorHandler,
+  unknownEndpoint,
+};
