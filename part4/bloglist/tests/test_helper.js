@@ -7,9 +7,8 @@ const BLOGS_API_URL = "/api/blogs";
 const USERS_API_URL = "/api/users";
 const LOGIN_API_URL = "/api/login";
 
-const createLoggedInUser = async () => {
+const createLoggedInUser = async (username = "username") => {
   const name = "name";
-  const username = "username";
   const password = "password";
 
   const user = await api

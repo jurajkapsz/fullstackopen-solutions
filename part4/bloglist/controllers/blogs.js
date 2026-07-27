@@ -60,7 +60,22 @@ blogsRouter.put("/:id", async (request, response, next) => {
 
 blogsRouter.delete("/:id", async (request, response, next) => {
   try {
-    await Blog.findByIdAndDelete(request.params.id);
+    const { token } = request;
+
+    if (!token) throw new UnauthorizedError();
+
+    const userToken = jwt.verify(token, process.env.SECRET);
+    const blogToDelete = await Blog.findById(request.params.id);
+
+    if (!blogToDelete) return response.status(204).send();
+
+    if (!blogToDelete.user) throw new UnauthorizedError();
+
+    if (userToken.id !== blogToDelete.user.toString())
+      throw new UnauthorizedError();
+
+    await blogToDelete.deleteOne();
+
     response.status(204).send();
   } catch (error) {
     next(error);

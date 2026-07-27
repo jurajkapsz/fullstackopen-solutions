@@ -183,20 +183,82 @@ describe("POST /api/blogs", () => {
 });
 
 describe("DELETE /api/blogs/:id", () => {
-  test("deletes a blog post", async () => {
-    const blogPosts = await api.get(BLOGS_API_URL).expect(200);
-    const [blogPostToDelete] = blogPosts.body;
+  test("deletes the logged-in user's blog", async () => {
+    const user = await createLoggedInUser();
 
-    await api.delete(`${BLOGS_API_URL}/${blogPostToDelete.id}`).expect(204);
-    const blogPostsAfterDelete = await api.get(BLOGS_API_URL);
+    const newBlogPost = {
+      title: "New Title",
+      author: "New Author",
+      url: "https://blog.example.test/",
+      likes: 111,
+    };
+
+    const savedBlogPost = await api
+      .post(BLOGS_API_URL)
+      .set("Authorization", `Bearer ${user.token}`)
+      .send(newBlogPost)
+      .expect(201);
+
+    const allBlogPosts = await api.get(BLOGS_API_URL).expect(200);
+
+    await api
+      .delete(`${BLOGS_API_URL}/${savedBlogPost.body.id}`)
+      .set("Authorization", `Bearer ${user.token}`)
+      .expect(204);
+
+    const allBlogPostsAfterDelete = await api.get(BLOGS_API_URL);
 
     assert.ok(
-      !blogPostsAfterDelete.body.some(({ id }) => id === blogPostToDelete.id),
+      !allBlogPostsAfterDelete.body.some(
+        ({ id }) => id === savedBlogPost.body.id,
+      ),
     );
     assert.strictEqual(
-      blogPosts.body.length - 1,
-      blogPostsAfterDelete.body.length,
+      allBlogPosts.body.length - 1,
+      allBlogPostsAfterDelete.body.length,
     );
+  });
+
+  test("rejects deletion by an unauthorized user", async () => {
+    const user = await createLoggedInUser();
+    const otherUser = await createLoggedInUser("other");
+
+    const newBlogPost = {
+      title: "New Title",
+      author: "New Author",
+      url: "https://blog.example.test/",
+      likes: 111,
+    };
+
+    const savedBlogPost = await api
+      .post(BLOGS_API_URL)
+      .set("Authorization", `Bearer ${user.token}`)
+      .send(newBlogPost)
+      .expect(201);
+
+    await api
+      .delete(`${BLOGS_API_URL}/${savedBlogPost.body.id}`)
+      .set("Authorization", `Bearer ${otherUser.token}`)
+      .expect(401);
+  });
+
+  test("rejects deletion without a token", async () => {
+    const user = await createLoggedInUser();
+
+    const newBlogPost = {
+      title: "New Title",
+      author: "New Author",
+      url: "https://blog.example.test/",
+      likes: 111,
+    };
+
+    const savedBlogPost = await api
+      .post(BLOGS_API_URL)
+      .set("Authorization", `Bearer ${user.token}`)
+      .send(newBlogPost)
+      .expect(201);
+
+    await api.delete(`${BLOGS_API_URL}/${savedBlogPost.body.id}`).expect(401);
   });
 });
 
