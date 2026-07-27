@@ -1,6 +1,10 @@
 const blogsRouter = require("express").Router();
 const Blog = require("../models/blog");
-const { NotFoundError, UnauthorizedError } = require("../utils/errors");
+const {
+  NotFoundError,
+  UnauthorizedError,
+  ForbiddenError,
+} = require("../utils/errors");
 
 blogsRouter.get("/", async (_request, response) => {
   const blogs = await Blog.find({}).populate("user", { name: 1, username: 1 });
@@ -61,11 +65,10 @@ blogsRouter.delete("/:id", async (request, response, next) => {
 
     if (!blogToDelete) return response.status(204).send();
 
-    if (
-      !blogToDelete.user ||
-      user._id.toString() !== blogToDelete.user.toString()
-    )
-      throw new UnauthorizedError();
+    if (!blogToDelete.user) throw new UnauthorizedError();
+
+    if (user._id.toString() !== blogToDelete.user.toString())
+      throw new ForbiddenError();
 
     await blogToDelete.deleteOne();
 

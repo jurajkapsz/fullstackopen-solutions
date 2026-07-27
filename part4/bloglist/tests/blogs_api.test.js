@@ -239,7 +239,7 @@ describe("DELETE /api/blogs/:id", () => {
     await api
       .delete(`${BLOGS_API_URL}/${savedBlogPost.body.id}`)
       .set("Authorization", `Bearer ${otherUser.token}`)
-      .expect(401);
+      .expect(403);
   });
 
   test("rejects deletion without a token", async () => {

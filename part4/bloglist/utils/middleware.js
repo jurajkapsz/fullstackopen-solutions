@@ -1,7 +1,11 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/user");
 const logger = require("./logger");
-const { NotFoundError, UnauthorizedError } = require("./errors");
+const {
+  NotFoundError,
+  UnauthorizedError,
+  ForbiddenError,
+} = require("./errors");
 
 const tokenExtractor = (request, _response, next) => {
   const auth = request.get("authorization");
@@ -81,6 +85,11 @@ const errorHandler = (error, _request, response, _next) => {
 
   // Unauthorized error
   if (error instanceof UnauthorizedError) {
+    return response.status(error.status).json({ error: error.message });
+  }
+
+  // Forbidden error
+  if (error instanceof ForbiddenError) {
     return response.status(error.status).json({ error: error.message });
   }
 

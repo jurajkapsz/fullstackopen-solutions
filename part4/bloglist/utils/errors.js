@@ -12,4 +12,11 @@ class UnauthorizedError extends Error {
   }
 }
 
-module.exports = { NotFoundError, UnauthorizedError };
+class ForbiddenError extends Error {
+  constructor(message = "forbidden") {
+    super(message);
+    this.status = 403;
+  }
+}
+
+module.exports = { NotFoundError, UnauthorizedError, ForbiddenError };
