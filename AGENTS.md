@@ -57,7 +57,11 @@ Use Conventional Commits:
 - **Types:** `feat` (new exercise solution/feature), `fix` (bug fix), `docs` (README, curriculum, and repository guidance), `style` (formatting only), `refactor` (code restructuring without changing behavior), `build` (deps/build config), `chore` (tooling/maintenance).
 - **Scopes (lowercase):** `part0`, `part1`, `part2`, ... | `curriculum` | `agents` | `root`.
 - **Subject:** Lowercase except real filenames, function names, or variable names. Concise, no leading capital, no trailing period.
-- **Body:** Separate the body from the subject with a blank line. Standard sentence capitalization and punctuation are allowed. The `.githooks/commit-msg` hook checks that a body is present when the subject ends with `exercise solution` (enable it via `git config core.hooksPath .githooks`).
+- **Body:** Separate the body from the subject with a blank line. Standard sentence capitalization and punctuation are allowed. A body is required when the subject ends with `exercise solution`.
+
+### Commit Message Hook
+
+Enable `.githooks/commit-msg` with `git config core.hooksPath .githooks`. The hook checks for a body when the subject ends with `exercise solution`. For subjects it recognizes as Conventional Commits, it also rejects unknown types and requires a nonempty scope.
 
 Examples:
 

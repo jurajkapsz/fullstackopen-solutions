@@ -18,3 +18,24 @@ if [[ $subject == *"exercise solution" ]] && [[ -z $body ]]; then
     exit 1
 fi
 
+types='feat|fix|docs|style|refactor|build|chore'
+conventional_re='^([A-Za-z]+)(\([^()]*\))?!?: .+'
+
+if [[ $subject =~ $conventional_re ]]; then
+    type=${BASH_REMATCH[1]}
+    scope=${BASH_REMATCH[2]}
+
+    if [[ ! $type =~ ^($types)$ ]]; then
+        echo "Error: unknown commit type '$type'. Use one of: ${types//|/, }."
+        if [[ $type == feature ]]; then
+            echo "Hint: did you mean 'feat'?"
+        fi
+        exit 1
+    fi
+
+    if [[ -z $scope || $scope == "()" ]]; then
+        echo "Error: commit type '$type' requires a scope, e.g. '$type(part1): ...'."
+        exit 1
+    fi
+fi
+
