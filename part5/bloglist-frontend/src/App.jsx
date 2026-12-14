@@ -6,14 +6,24 @@ import loginService from "./services/login";
 
 const App = () => {
   const [blogs, setBlogs] = useState([]);
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    const loggedInUser = window.localStorage.getItem("user");
+    return loggedInUser ? JSON.parse(loggedInUser) : null;
+  });
 
   const handleLogin = async (username, password) => {
     try {
-      setUser(await loginService.login({ username, password }));
+      const loggedInUser = await loginService.login({ username, password });
+      setUser(loggedInUser);
+      window.localStorage.setItem("user", JSON.stringify(loggedInUser));
     } catch (err) {
       console.error(err.message);
     }
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    window.localStorage.removeItem("user");
   };
 
   useEffect(() => {
@@ -41,7 +51,9 @@ const App = () => {
     <div>
       <h1>Blogs</h1>
 
-      <p>{user.name} logged in</p>
+      <p>
+        {user.name} logged in <button onClick={handleLogout}>Logout</button>
+      </p>
 
       {blogs.map((blog) => (
         <Blog key={blog.id} blog={blog} />
