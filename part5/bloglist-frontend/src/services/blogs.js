@@ -1,9 +1,9 @@
 import axios from "axios";
-const baseUrl = "/api/blogs";
 
-const getAll = () => {
-  const request = axios.get(baseUrl);
-  return request.then((response) => response.data);
+const BASE_URL = "/api/blogs";
+
+const getAll = async () => {
+  return (await axios.get(BASE_URL)).data;
 };
 
 export default { getAll };
