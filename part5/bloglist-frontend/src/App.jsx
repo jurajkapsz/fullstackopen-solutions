@@ -4,6 +4,7 @@ import CreateBlog from "./components/CreateBlog";
 import Login from "./components/Login";
 import blogService from "./services/blogs";
 import loginService from "./services/login";
+import Notification from "./components/Notification";
 
 const App = () => {
   const [blogs, setBlogs] = useState([]);
@@ -11,14 +12,26 @@ const App = () => {
     const loggedInUser = window.localStorage.getItem("user");
     return loggedInUser ? JSON.parse(loggedInUser) : null;
   });
+  const [message, setMessage] = useState(null);
 
   const handleLogin = async (username, password) => {
     try {
       const loggedInUser = await loginService.login({ username, password });
       setUser(loggedInUser);
+      setMessage({
+        text: `${loggedInUser.name} logged-in`,
+        status: "success",
+      });
       window.localStorage.setItem("user", JSON.stringify(loggedInUser));
     } catch (err) {
-      console.error(err.message);
+      const text =
+        err.response?.status === 401
+          ? "Invalid username or password"
+          : "Internal Server Error";
+      setMessage({
+        text,
+        status: "error",
+      });
     }
   };
 
@@ -31,19 +44,41 @@ const App = () => {
     try {
       const newBlog = await blogService.create(newBlogData, user.token);
       setBlogs((blogs) => [...blogs, newBlog]);
+      setMessage({
+        text: `New blog ${newBlog.title} added`,
+        status: "success",
+      });
       return true;
     } catch (err) {
-      console.error(err.message);
+      setMessage({
+        text: `Error creating new blog post: ${err.message}`,
+        status: "error",
+      });
       return false;
     }
   };
+
+  useEffect(() => {
+    if (message === null) return;
+
+    const timer = setTimeout(() => {
+      setMessage(null);
+    }, 5000);
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [message]);
 
   useEffect(() => {
     async function getBlogPosts() {
       try {
         setBlogs(await blogService.getAll());
       } catch (err) {
-        console.error(err.message);
+        setMessage({
+          text: `Error loading blog posts: ${err.message}`,
+          status: "error",
+        });
       }
     }
 
@@ -53,6 +88,7 @@ const App = () => {
   if (user === null) {
     return (
       <div>
+        <Notification message={message} />
         <h1>Log in to application</h1>
         <Login onSubmit={handleLogin} />
       </div>
@@ -61,6 +97,7 @@ const App = () => {
 
   return (
     <div>
+      <Notification message={message} />
       <h1>Blogs</h1>
 
       <p>
