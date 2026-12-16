@@ -35,18 +35,13 @@ blogsRouter.put("/:id", async (request, response, next) => {
 
     if (!blogPost) throw new NotFoundError();
 
-    let hasUpdate = false;
-
     for (const [key, value] of Object.entries(request.body)) {
       const isKeyValid = Boolean(blogPost.schema.path(key));
 
       if (key === "id" || !isKeyValid || blogPost[key] === value) continue;
 
       blogPost[key] = value;
-      hasUpdate = true;
     }
-
-    if (!hasUpdate) return response.status(204).send();
 
     const updatedBlogPost = await blogPost.save();
     response.json(updatedBlogPost);
