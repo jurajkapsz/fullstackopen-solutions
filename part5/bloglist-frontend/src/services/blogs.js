@@ -15,4 +15,22 @@ const create = async (payload, userToken) => {
   return (await axios.post(BASE_URL, payload, config)).data;
 };
 
-export default { getAll, create };
+const like = async (blog, userToken) => {
+  const config = {};
+
+  if (userToken) {
+    config.headers = { Authorization: `Bearer ${userToken}` };
+  }
+
+  const { id, title, author, url } = blog;
+
+  return (
+    await axios.put(
+      `${BASE_URL}/${id}`,
+      { id, title, author, url, likes: blog.likes + 1 },
+      config,
+    )
+  ).data;
+};
+
+export default { getAll, create, like };

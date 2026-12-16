@@ -61,6 +61,30 @@ const App = () => {
     }
   };
 
+  const handleLike = async (blogData) => {
+    try {
+      const updatedBlog = await blogService.like(blogData, user.token);
+
+      setBlogs((prev) =>
+        prev.map((blog) =>
+          blog.id === updatedBlog.id
+            ? { ...blog, likes: updatedBlog.likes }
+            : blog,
+        ),
+      );
+
+      setMessage({
+        text: `${updatedBlog.title} was liked`,
+        status: "success",
+      });
+    } catch (err) {
+      setMessage({
+        text: `Blog post like failed: ${err.message}`,
+        status: "error",
+      });
+    }
+  };
+
   useEffect(() => {
     if (message === null) return;
 
@@ -112,7 +136,7 @@ const App = () => {
       </Toggle>
 
       {blogs.map((blog) => (
-        <Blog key={blog.id} blog={blog} />
+        <Blog key={blog.id} blog={blog} handleLike={handleLike} />
       ))}
     </div>
   );
