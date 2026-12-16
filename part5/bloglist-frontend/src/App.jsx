@@ -1,10 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Blog from "./components/Blog";
 import CreateBlog from "./components/CreateBlog";
 import Login from "./components/Login";
 import blogService from "./services/blogs";
 import loginService from "./services/login";
 import Notification from "./components/Notification";
+import Toggle from "./components/Toggle";
 
 const App = () => {
   const [blogs, setBlogs] = useState([]);
@@ -13,6 +14,7 @@ const App = () => {
     return loggedInUser ? JSON.parse(loggedInUser) : null;
   });
   const [message, setMessage] = useState(null);
+  const createBlogRef = useRef();
 
   const handleLogin = async (username, password) => {
     try {
@@ -48,6 +50,7 @@ const App = () => {
         text: `New blog ${newBlog.title} added`,
         status: "success",
       });
+      if (createBlogRef.current) createBlogRef.current.toggleVisibility();
       return true;
     } catch (err) {
       setMessage({
@@ -104,7 +107,9 @@ const App = () => {
         {user.name} logged in <button onClick={handleLogout}>Logout</button>
       </p>
 
-      <CreateBlog onSubmit={handleCreateBlog} />
+      <Toggle buttonLabel="Create New Blog" ref={createBlogRef}>
+        <CreateBlog onSubmit={handleCreateBlog} />
+      </Toggle>
 
       {blogs.map((blog) => (
         <Blog key={blog.id} blog={blog} />
