@@ -19,6 +19,7 @@ blogsRouter.post("/", async (request, response, next) => {
 
     const blog = new Blog({ ...request.body, user: user._id });
     const savedBlog = await blog.save();
+    await savedBlog.populate("user", { name: 1, username: 1 });
 
     user.blogs = user.blogs.concat(savedBlog._id);
     await user.save();
@@ -44,6 +45,8 @@ blogsRouter.put("/:id", async (request, response, next) => {
     }
 
     const updatedBlogPost = await blogPost.save();
+    await updatedBlogPost.populate("user", { name: 1, username: 1 });
+
     response.json(updatedBlogPost);
   } catch (error) {
     next(error);
