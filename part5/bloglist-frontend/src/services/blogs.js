@@ -33,4 +33,14 @@ const like = async (blog, userToken) => {
   ).data;
 };
 
-export default { getAll, create, like };
+const remove = async (blog, userToken) => {
+  if (!userToken) return null;
+
+  const config = {
+    headers: { Authorization: `Bearer ${userToken}` },
+  };
+
+  return (await axios.delete(`${BASE_URL}/${blog.id}`, config)).data;
+};
+
+export default { getAll, create, like, remove };

@@ -85,6 +85,24 @@ const App = () => {
     }
   };
 
+  const handleRemove = async (blog) => {
+    try {
+      const result = await blogService.remove(blog, user.token);
+      if (result !== null) {
+        setBlogs((prev) => [...prev].filter(({ id }) => id !== blog.id));
+        setMessage({
+          text: `Blog ${blog.title} was deleted`,
+          status: "success",
+        });
+      }
+    } catch (err) {
+      setMessage({
+        text: `Failed to delete blog: ${err.message}`,
+        status: "error",
+      });
+    }
+  };
+
   useEffect(() => {
     if (message === null) return;
 
@@ -138,7 +156,13 @@ const App = () => {
       {[...blogs]
         .sort((a, b) => b.likes - a.likes)
         .map((blog) => (
-          <Blog key={blog.id} blog={blog} handleLike={handleLike} />
+          <Blog
+            key={blog.id}
+            blog={blog}
+            handleLike={handleLike}
+            handleRemove={handleRemove}
+            isOwnerLoggedIn={user.id && user.id === blog.user.id}
+          />
         ))}
     </div>
   );
