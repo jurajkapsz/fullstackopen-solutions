@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Blog from "./Blog";
@@ -47,5 +47,30 @@ describe("<Blog />", () => {
 
     expect(urlElement).toBeInTheDocument();
     expect(likesElement).toBeInTheDocument();
+  });
+
+  test("Like button allows multiple actions", async () => {
+    const blog = {
+      title: "Test Blog Title",
+      author: "Test Blog Author",
+      url: "https://blog.example.com",
+      likes: 0,
+      user: {
+        name: "Test User",
+      },
+    };
+
+    const handleLike = vi.fn();
+    render(<Blog blog={blog} handleLike={handleLike} />);
+
+    const user = userEvent.setup();
+    const toggleViewButton = screen.getByText("view");
+    await user.click(toggleViewButton);
+
+    const likeButton = screen.getByText("Like");
+    await user.click(likeButton);
+    await user.click(likeButton);
+
+    expect(handleLike.mock.calls).toHaveLength(2);
   });
 });
