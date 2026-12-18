@@ -18,7 +18,7 @@ describe("<Blog />", () => {
       `${blog.title} by ${blog.author}`,
     );
     const urlElement = screen.queryByText("https://blog.example.com");
-    const likesElement = screen.queryByText("likes 0");
+    const likesElement = screen.queryByText("likes 0", { exact: false });
 
     expect(defaultBlogElement).toBeInTheDocument();
     expect(urlElement).toBeNull();
