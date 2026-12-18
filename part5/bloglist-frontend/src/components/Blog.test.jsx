@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import Blog from "./Blog";
 
 describe("<Blog />", () => {
@@ -22,5 +23,29 @@ describe("<Blog />", () => {
     expect(defaultBlogElement).toBeInTheDocument();
     expect(urlElement).toBeNull();
     expect(likesElement).toBeNull();
+  });
+
+  test("Displays likes and URL on expanding", async () => {
+    const blog = {
+      title: "Test Blog Title",
+      author: "Test Blog Author",
+      url: "https://blog.example.com",
+      likes: 0,
+      user: {
+        name: "Test User",
+      },
+    };
+
+    render(<Blog blog={blog} />);
+
+    const user = userEvent.setup();
+    const toggleViewButton = screen.getByText("view");
+    await user.click(toggleViewButton);
+
+    const urlElement = screen.getByText("https://blog.example.com");
+    const likesElement = screen.getByText("likes 0", { exact: false });
+
+    expect(urlElement).toBeInTheDocument();
+    expect(likesElement).toBeInTheDocument();
   });
 });
