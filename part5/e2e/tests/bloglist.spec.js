@@ -127,4 +127,60 @@ describe("Blog app", () => {
       anotherArticle.getByRole("button", { name: "Remove" }),
     ).toHaveCount(0);
   });
+
+  test("blog list is ordered by likes descending", async ({
+    page,
+    request,
+  }) => {
+    // Each title having exactly 4 words to make the follow-up code easier
+    const blogPosts = [
+      { title: "The Morning Coffee Routine", likes: 5 },
+      { title: "How to Sleep Better", likes: 20 },
+      { title: "My First JS Project", likes: 1 },
+      { title: "Why Dogs Are Great", likes: 100 },
+      { title: "Top 5 Travel Spots", likes: 75 },
+    ];
+
+    const userLoginResponse = await request.post("/api/login", {
+      data: { username: user.username, password: user.password },
+    });
+    expect(userLoginResponse.status()).toBe(200);
+    const loggedInUser = await userLoginResponse.json();
+
+    for (const post of blogPosts) {
+      const createBlogResponse = await request.post("/api/blogs", {
+        // Insert likes into blog title for easier reference
+        data: {
+          ...blog,
+          title: `${post.title} ${post.likes}`,
+          likes: post.likes,
+        },
+        headers: {
+          Authorization: `Bearer ${loggedInUser.token}`,
+        },
+      });
+      expect(createBlogResponse.status()).toBe(201);
+    }
+
+    await login(page, user.username, user.password);
+    const articles = page.locator("article");
+    await expect(articles).toHaveCount(blogPosts.length);
+
+    // Testing the UI values against sorted likes
+    const sortedLikes = [...blogPosts]
+      .sort((a, b) => b.likes - a.likes)
+      .map(({ likes }) => likes);
+
+    const articleCount = await articles.count();
+
+    for (let i = 0; i < articleCount; i++) {
+      const article = articles.nth(i);
+      // Not going into the expanding etc. of every blog post
+      // as I have the likes generated in the blog title as well.
+      // await article.getByRole("button", { name: "view" }).click();
+      expect(Number((await article.textContent()).split(" ")[4])).toBe(
+        sortedLikes[i],
+      );
+    }
+  });
 });
