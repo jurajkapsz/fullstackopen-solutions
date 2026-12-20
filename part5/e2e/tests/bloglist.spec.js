@@ -45,4 +45,14 @@ describe("Blog app", () => {
         .filter({ hasText: `${blog.title} by ${blog.author}` }),
     ).toBeVisible();
   });
+
+  test("a blog can be liked", async ({ page }) => {
+    await login(page, user.username, user.password);
+    await createBlog(page, blog.title, blog.author, blog.url);
+    const article = page.locator("article");
+    await article.getByRole("button", { name: "view" }).click();
+    await expect(article.locator("p")).toContainText("likes 0");
+    await article.getByRole("button", { name: "Like" }).click();
+    await expect(article.locator("p")).toContainText("likes 1");
+  });
 });
