@@ -1,5 +1,5 @@
 import { test, expect, beforeEach, describe } from "@playwright/test";
-import { user, login } from "./helper";
+import { user, login, blog, createBlog } from "./helper";
 
 describe("Blog app", () => {
   beforeEach(async ({ page, request }) => {
@@ -33,5 +33,16 @@ describe("Blog app", () => {
         page.getByText("Invalid username or password"),
       ).toBeVisible();
     });
+  });
+
+  test("a new blog can be created", async ({ page }) => {
+    await login(page, user.username, user.password);
+    await createBlog(page, blog.title, blog.author, blog.url);
+    await expect(page.getByText(`${blog.title} added`)).toBeVisible();
+    await expect(
+      page
+        .locator("article")
+        .filter({ hasText: `${blog.title} by ${blog.author}` }),
+    ).toBeVisible();
   });
 });
