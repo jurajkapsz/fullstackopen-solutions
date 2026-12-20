@@ -72,4 +72,59 @@ describe("Blog app", () => {
 
     await expect(page.locator("article")).toHaveCount(0);
   });
+
+  test("only blog owner can see blog post delete button", async ({
+    page,
+    request,
+  }) => {
+    const anotherUser = {
+      name: "Another User",
+      username: "another_username",
+      password: "another_password",
+    };
+    const anotherBlog = {
+      title: "Another Blog Title",
+      author: "Another Blog Author",
+      url: "https://another.example.com",
+    };
+
+    const createAnotherUserResponse = await request.post("/api/users", {
+      data: {
+        name: "Another User",
+        username: "another_username",
+        password: "another_password",
+      },
+    });
+    expect(createAnotherUserResponse.status()).toBe(201);
+
+    await login(page, anotherUser.username, anotherUser.password);
+    await createBlog(
+      page,
+      anotherBlog.title,
+      anotherBlog.author,
+      anotherBlog.url,
+    );
+    const anotherArticle = page.locator("article").filter({
+      hasText: `${anotherBlog.title} by ${anotherBlog.author}`,
+    });
+
+    await page.getByRole("button", { name: "Logout" }).click();
+
+    await login(page, user.username, user.password);
+    await createBlog(page, blog.title, blog.author, blog.url);
+
+    const article = page.locator("article").filter({
+      hasText: `${blog.title} by ${blog.author}`,
+    });
+
+    await article.getByRole("button", { name: "view" }).click();
+    await expect(article.getByRole("button", { name: "Remove" })).toHaveCount(
+      1,
+    );
+
+    await anotherArticle.getByRole("button", { name: "view" }).click();
+    await expect(
+      anotherArticle.getByRole("button", { name: "Remove" }),
+    ).toHaveCount(0);
+  });
 });
