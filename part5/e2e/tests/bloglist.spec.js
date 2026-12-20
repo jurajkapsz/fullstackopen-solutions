@@ -55,4 +55,21 @@ describe("Blog app", () => {
     await article.getByRole("button", { name: "Like" }).click();
     await expect(article.locator("p")).toContainText("likes 1");
   });
+
+  test("a blog owner can delete their blog", async ({ page }) => {
+    await login(page, user.username, user.password);
+    await createBlog(page, blog.title, blog.author, blog.url);
+    const article = page.locator("article");
+    await article.getByRole("button", { name: "view" }).click();
+    await expect(article.locator("p")).toContainText(user.name);
+
+    page.once("dialog", (dialog) => dialog.accept());
+
+    await article.getByRole("button", { name: "Remove" }).click();
+    await expect(
+      page.getByText(`Blog ${blog.title} was deleted`),
+    ).toBeVisible();
+
+    await expect(page.locator("article")).toHaveCount(0);
+  });
 });
