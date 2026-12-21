@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
+import { Routes, Route, Link, useNavigate, useMatch } from "react-router-dom";
 import Login from "./components/Login";
 import Blogs from "./components/Blogs";
+import Blog from "./components/Blog";
 import blogService from "./services/blogs";
 import loginService from "./services/login";
 import Notification from "./components/Notification";
-import { Routes, Route, Link, useNavigate } from "react-router-dom";
 
 const App = () => {
   const navigate = useNavigate();
@@ -14,6 +15,11 @@ const App = () => {
     return loggedInUser ? JSON.parse(loggedInUser) : null;
   });
   const [message, setMessage] = useState(null);
+
+  const matchBlog = useMatch("/blogs/:id");
+  const blog = matchBlog
+    ? blogs.find((blog) => blog.id === matchBlog.params.id)
+    : null;
 
   const handleLogin = async (username, password) => {
     try {
@@ -136,6 +142,17 @@ const App = () => {
 
       <Routes>
         <Route path="/login" element={<Login onSubmit={handleLogin} />} />
+        <Route
+          path="/blogs/:id"
+          element={
+            <Blog
+              blog={blog}
+              handleLike={handleLike}
+              handleRemove={handleRemove}
+              loggedInUserId={user && user.id}
+            />
+          }
+        />
         <Route
           path="/"
           element={
