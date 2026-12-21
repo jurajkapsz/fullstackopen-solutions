@@ -4,15 +4,17 @@ const Login = ({ onSubmit }) => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    if (typeof onSubmit === "function") onSubmit(username, password);
+    await onSubmit(username, password);
     setUsername("");
     setPassword("");
   };
 
   return (
     <>
+      <h1>Login</h1>
+
       <form onSubmit={handleSubmit}>
         <p>
           <label>

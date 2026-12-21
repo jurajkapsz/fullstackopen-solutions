@@ -1,20 +1,19 @@
-import { useState, useEffect, useRef } from "react";
-import Blog from "./components/Blog";
-import CreateBlog from "./components/CreateBlog";
+import { useState, useEffect } from "react";
 import Login from "./components/Login";
+import Blogs from "./components/Blogs";
 import blogService from "./services/blogs";
 import loginService from "./services/login";
 import Notification from "./components/Notification";
-import Toggle from "./components/Toggle";
+import { Routes, Route, Link, useNavigate } from "react-router-dom";
 
 const App = () => {
+  const navigate = useNavigate();
   const [blogs, setBlogs] = useState([]);
   const [user, setUser] = useState(() => {
     const loggedInUser = window.localStorage.getItem("user");
     return loggedInUser ? JSON.parse(loggedInUser) : null;
   });
   const [message, setMessage] = useState(null);
-  const createBlogRef = useRef();
 
   const handleLogin = async (username, password) => {
     try {
@@ -25,6 +24,7 @@ const App = () => {
         status: "success",
       });
       window.localStorage.setItem("user", JSON.stringify(loggedInUser));
+      navigate("/");
     } catch (err) {
       const text =
         err.response?.status === 401
@@ -40,25 +40,11 @@ const App = () => {
   const handleLogout = () => {
     setUser(null);
     window.localStorage.removeItem("user");
-  };
-
-  const handleCreateBlog = async (newBlogData) => {
-    try {
-      const newBlog = await blogService.create(newBlogData, user.token);
-      setBlogs((blogs) => [...blogs, newBlog]);
-      setMessage({
-        text: `New blog ${newBlog.title} added`,
-        status: "success",
-      });
-      if (createBlogRef.current) createBlogRef.current.toggleVisibility();
-      return true;
-    } catch (err) {
-      setMessage({
-        text: `Error creating new blog post: ${err.message}`,
-        status: "error",
-      });
-      return false;
-    }
+    setMessage({
+      text: "Logout successful",
+      status: "info",
+    });
+    navigate("/");
   };
 
   const handleLike = async (blogData) => {
@@ -127,44 +113,42 @@ const App = () => {
       }
     }
 
-    if (user !== null) getBlogPosts();
-  }, [user]);
-
-  if (user === null) {
-    return (
-      <div>
-        <Notification message={message} />
-        <h1>Log in to application</h1>
-        <Login onSubmit={handleLogin} />
-      </div>
-    );
-  }
+    getBlogPosts();
+  }, []);
 
   return (
-    <div>
+    <>
       <Notification message={message} />
-      <h1>Blogs</h1>
+      <nav>
+        <ul>
+          <li>
+            <Link to="/">Blogs</Link>
+          </li>
+          <li>
+            {user ? (
+              <button onClick={handleLogout}>Logout</button>
+            ) : (
+              <Link to="/login">Login</Link>
+            )}
+          </li>
+        </ul>
+      </nav>
 
-      <p>
-        {user.name} logged in <button onClick={handleLogout}>Logout</button>
-      </p>
-
-      <Toggle buttonLabel="Create New Blog" ref={createBlogRef}>
-        <CreateBlog onSubmit={handleCreateBlog} />
-      </Toggle>
-
-      {[...blogs]
-        .sort((a, b) => b.likes - a.likes)
-        .map((blog) => (
-          <Blog
-            key={blog.id}
-            blog={blog}
-            handleLike={handleLike}
-            handleRemove={handleRemove}
-            isOwnerLoggedIn={user.id && user.id === blog.user.id}
-          />
-        ))}
-    </div>
+      <Routes>
+        <Route path="/login" element={<Login onSubmit={handleLogin} />} />
+        <Route
+          path="/"
+          element={
+            <Blogs
+              blogs={blogs}
+              handleLike={handleLike}
+              handleRemove={handleRemove}
+              user={user}
+            />
+          }
+        />
+      </Routes>
+    </>
   );
 };
 
