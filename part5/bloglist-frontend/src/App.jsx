@@ -1,5 +1,12 @@
 import { useState, useEffect } from "react";
-import { Routes, Route, Link, useNavigate, useMatch } from "react-router-dom";
+import {
+  Routes,
+  Route,
+  Link,
+  useNavigate,
+  useMatch,
+  Navigate,
+} from "react-router-dom";
 import Login from "./components/Login";
 import Blogs from "./components/Blogs";
 import Blog from "./components/Blog";
@@ -176,6 +183,7 @@ const App = () => {
             />
           }
         />
+        <Route path="/blogs" element={<Navigate to="/" replace />} />
         <Route
           path="/create"
           element={
