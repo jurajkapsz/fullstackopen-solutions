@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import CreateBlog from "./CreateBlog";
+import { MemoryRouter } from "react-router-dom";
 
 describe("<CreateBlog />", () => {
   test("Calls onSubmit with the entered title, author and url", async () => {
@@ -9,7 +10,11 @@ describe("<CreateBlog />", () => {
     const blogAuthor = "Blog Author";
     const blogUrl = "Blog URL";
     const handleCreateBlog = vi.fn();
-    render(<CreateBlog onSubmit={handleCreateBlog} />);
+    render(
+      <MemoryRouter>
+        <CreateBlog onSubmit={handleCreateBlog} isUserLoggedIn={true} />
+      </MemoryRouter>,
+    );
 
     const user = userEvent.setup();
 
