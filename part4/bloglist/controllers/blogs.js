@@ -32,6 +32,10 @@ blogsRouter.post("/", async (request, response, next) => {
 
 blogsRouter.put("/:id", async (request, response, next) => {
   try {
+    const { user } = request;
+
+    if (!user) throw new UnauthorizedError();
+
     const blogPost = await Blog.findById(request.params.id);
 
     if (!blogPost) throw new NotFoundError();

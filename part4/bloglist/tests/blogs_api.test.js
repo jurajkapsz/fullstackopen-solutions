@@ -267,7 +267,18 @@ describe("DELETE /api/blogs/:id", () => {
 });
 
 describe("PUT /api/blogs/:id", () => {
+  test("requires authenticated user", async () => {
+    const blogPosts = await api.get(BLOGS_API_URL).expect(200);
+    const [blogPostToUpdate] = blogPosts.body;
+
+    await api
+      .put(`${BLOGS_API_URL}/${blogPostToUpdate.id}`)
+      .send({ likes: 0 })
+      .expect(401);
+  });
+
   test("updates an existing blog post", async () => {
+    const user = await createLoggedInUser();
     const newLikes = 1234;
 
     const blogPosts = await api.get(BLOGS_API_URL).expect(200);
@@ -275,6 +286,7 @@ describe("PUT /api/blogs/:id", () => {
 
     const updatedBlogPost = await api
       .put(`${BLOGS_API_URL}/${blogPostToUpdate.id}`)
+      .set("Authorization", `Bearer ${user.token}`)
       .send({ likes: newLikes })
       .expect(200)
       .expect("Content-Type", /application\/json/);
@@ -286,9 +298,14 @@ describe("PUT /api/blogs/:id", () => {
   });
 
   test("returns 404 when blog post does not exist", async () => {
+    const user = await createLoggedInUser();
     const nonExistingBlogId = new mongoose.Types.ObjectId().toString();
 
-    await api.put(`${BLOGS_API_URL}/${nonExistingBlogId}`).send().expect(404);
+    await api
+      .put(`${BLOGS_API_URL}/${nonExistingBlogId}`)
+      .set("Authorization", `Bearer ${user.token}`)
+      .send()
+      .expect(404);
   });
 });
 
