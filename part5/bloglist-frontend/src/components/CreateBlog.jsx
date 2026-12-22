@@ -1,10 +1,17 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-const CreateBlog = ({ onSubmit }) => {
+const CreateBlog = ({ onSubmit, isUserLoggedIn }) => {
+  const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
   const [url, setUrl] = useState("");
+
+  if (!isUserLoggedIn) {
+    navigate("/login");
+    return null;
+  }
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -20,6 +27,7 @@ const CreateBlog = ({ onSubmit }) => {
         setTitle("");
         setAuthor("");
         setUrl("");
+        navigate("/");
       }
     } finally {
       setIsLoading(false);
@@ -27,9 +35,10 @@ const CreateBlog = ({ onSubmit }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <fieldset>
-        <legend>Create New Blog</legend>
+    <>
+      <h1>Create New Blog</h1>
+
+      <form onSubmit={handleSubmit}>
         <p>
           <label>
             Title:
@@ -39,6 +48,7 @@ const CreateBlog = ({ onSubmit }) => {
               name="title"
               value={title}
               onChange={({ target }) => setTitle(target.value)}
+              required
             />
           </label>
         </p>
@@ -51,6 +61,7 @@ const CreateBlog = ({ onSubmit }) => {
               name="author"
               value={author}
               onChange={({ target }) => setAuthor(target.value)}
+              required
             />
           </label>
         </p>
@@ -63,14 +74,15 @@ const CreateBlog = ({ onSubmit }) => {
               name="url"
               value={url}
               onChange={({ target }) => setUrl(target.value)}
+              required
             />
           </label>
         </p>
         <p>
           <button disabled={isLoading}>Create</button>
         </p>
-      </fieldset>
-    </form>
+      </form>
+    </>
   );
 };
 

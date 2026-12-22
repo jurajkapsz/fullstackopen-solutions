@@ -34,7 +34,7 @@ const like = async (blog, userToken) => {
 };
 
 const remove = async (blog, userToken) => {
-  if (!userToken) return null;
+  if (!userToken) throw new Error("Not logged in");
 
   const config = {
     headers: { Authorization: `Bearer ${userToken}` },

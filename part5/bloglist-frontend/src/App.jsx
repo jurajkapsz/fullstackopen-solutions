@@ -3,6 +3,7 @@ import { Routes, Route, Link, useNavigate, useMatch } from "react-router-dom";
 import Login from "./components/Login";
 import Blogs from "./components/Blogs";
 import Blog from "./components/Blog";
+import CreateBlog from "./components/CreateBlog";
 import blogService from "./services/blogs";
 import loginService from "./services/login";
 import Notification from "./components/Notification";
@@ -79,19 +80,36 @@ const App = () => {
 
   const handleRemove = async (blog) => {
     try {
-      const result = await blogService.remove(blog, user.token);
-      if (result !== null) {
-        setBlogs((prev) => [...prev].filter(({ id }) => id !== blog.id));
-        setMessage({
-          text: `Blog ${blog.title} was deleted`,
-          status: "success",
-        });
-      }
+      await blogService.remove(blog, user.token);
+      setBlogs((prev) => [...prev].filter(({ id }) => id !== blog.id));
+      setMessage({
+        text: `Blog '${blog.title}' was deleted`,
+        status: "success",
+      });
+      navigate("/");
     } catch (err) {
       setMessage({
         text: `Failed to delete blog: ${err.message}`,
         status: "error",
       });
+    }
+  };
+
+  const handleCreateBlog = async (newBlogData) => {
+    try {
+      const newBlog = await blogService.create(newBlogData, user.token);
+      setBlogs((blogs) => [...blogs, newBlog]);
+      setMessage({
+        text: `'${newBlog.title}' blog added`,
+        status: "success",
+      });
+      return true;
+    } catch (err) {
+      setMessage({
+        text: `Error creating new blog: ${err.message}`,
+        status: "error",
+      });
+      return false;
     }
   };
 
@@ -130,6 +148,11 @@ const App = () => {
           <li>
             <Link to="/">Blogs</Link>
           </li>
+          {user && (
+            <li>
+              <Link to="/create">New Blog</Link>
+            </li>
+          )}
           <li>
             {user ? (
               <button onClick={handleLogout}>Logout</button>
@@ -150,6 +173,15 @@ const App = () => {
               handleLike={handleLike}
               handleRemove={handleRemove}
               loggedInUserId={user && user.id}
+            />
+          }
+        />
+        <Route
+          path="/create"
+          element={
+            <CreateBlog
+              onSubmit={handleCreateBlog}
+              isUserLoggedIn={Boolean(user)}
             />
           }
         />
