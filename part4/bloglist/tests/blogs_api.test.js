@@ -117,7 +117,11 @@ describe("POST /api/blogs", () => {
 
     assert.deepStrictEqual(savedBlogPost, {
       ...newBlogPost,
-      user: user.id,
+      user: {
+        id: user.id,
+        name: user.name,
+        username: user.username,
+      },
     });
   });
 
