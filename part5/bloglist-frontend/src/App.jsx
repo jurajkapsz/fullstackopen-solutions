@@ -34,7 +34,7 @@ const App = () => {
       const loggedInUser = await loginService.login({ username, password });
       setUser(loggedInUser);
       setMessage({
-        text: `${loggedInUser.name} logged-in`,
+        text: `${loggedInUser.name} logged in`,
         status: "success",
       });
       window.localStorage.setItem("user", JSON.stringify(loggedInUser));
