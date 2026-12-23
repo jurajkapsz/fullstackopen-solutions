@@ -187,10 +187,11 @@ const App = () => {
         <Route
           path="/create"
           element={
-            <CreateBlog
-              onSubmit={handleCreateBlog}
-              isUserLoggedIn={Boolean(user)}
-            />
+            user ? (
+              <CreateBlog onSubmit={handleCreateBlog} />
+            ) : (
+              <Navigate to="/login" replace />
+            )
           }
         />
         <Route
