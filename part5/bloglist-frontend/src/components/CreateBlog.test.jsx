@@ -8,7 +8,7 @@ describe("<CreateBlog />", () => {
   test("Calls onSubmit with the entered title, author and url", async () => {
     const blogTitle = "Blog Title";
     const blogAuthor = "Blog Author";
-    const blogUrl = "Blog URL";
+    const blogUrl = "https://www.example.com";
     const handleCreateBlog = vi.fn();
     render(
       <MemoryRouter>

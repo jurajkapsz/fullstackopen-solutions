@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { BlogList } from "../styles/blog";
 
 const Blogs = ({ blogs }) => {
   return (
@@ -6,7 +7,7 @@ const Blogs = ({ blogs }) => {
       <h1>Blogs</h1>
 
       {blogs.length > 0 && (
-        <ul>
+        <BlogList>
           {[...blogs]
             .sort((a, b) => b.likes - a.likes)
             .map((blog) => (
@@ -16,7 +17,7 @@ const Blogs = ({ blogs }) => {
                 </Link>
               </li>
             ))}
-        </ul>
+        </BlogList>
       )}
     </>
   );

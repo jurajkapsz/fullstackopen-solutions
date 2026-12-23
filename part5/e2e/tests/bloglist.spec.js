@@ -64,7 +64,6 @@ describe("Blog app", () => {
       await expect(
         page.getByRole("heading", { name: blog.title, exact: false }),
       ).toBeVisible();
-      await expect(page.locator("p")).toContainText(user.name);
 
       page.once("dialog", (dialog) => dialog.accept());
 

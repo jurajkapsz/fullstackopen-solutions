@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { BlogDetail } from "../styles/blog";
+import { Button } from "../styles/shared";
 
 const Blog = ({ blog, handleLike, handleRemove, loggedInUserId }) => {
   const [disableLike, setDisableLike] = useState(false);
@@ -16,35 +18,49 @@ const Blog = ({ blog, handleLike, handleRemove, loggedInUserId }) => {
   };
 
   const removeBlog = async () => {
-    if (window.confirm(`Delete ${blog.title} blog?`)) {
+    if (window.confirm(`Delete ${blog.title}?`)) {
       await handleRemove(blog);
     }
   };
 
   return (
-    <article>
-      <h1>
-        {blog.author}: {blog.title}
-      </h1>
+    <BlogDetail>
+      <header>
+        <h1>{blog.title}</h1>
+        <p>by {blog.author}</p>
+      </header>
 
       <p>
-        <a href={blog.url}>{blog.url}</a>
-        <br />
-        likes {blog.likes}{" "}
-        {loggedInUserId && (
-          <button onClick={like} disabled={disableLike}>
-            Like
-          </button>
-        )}
-        <br />
-        Added by {blog.user.name}
+        Website: <a href={blog.url}>{blog.url}</a>
       </p>
-      {isOwnerLoggedIn && (
+      <p>Added by {blog.user.name}</p>
+      <footer>
         <div>
-          <button onClick={removeBlog}>Remove</button>
+          <strong>{blog.likes} likes</strong>
         </div>
-      )}
-    </article>
+        <div>
+          {loggedInUserId && (
+            <Button
+              onClick={like}
+              disabled={disableLike}
+              $style={{ invert: true, color: "info" }}
+            >
+              Like
+            </Button>
+          )}
+        </div>
+        {isOwnerLoggedIn && (
+          <div>
+            <Button
+              onClick={removeBlog}
+              $style={{ invert: true, color: "alert" }}
+            >
+              Remove
+            </Button>
+          </div>
+        )}
+      </footer>
+    </BlogDetail>
   );
 };
 

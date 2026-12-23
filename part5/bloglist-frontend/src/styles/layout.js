@@ -28,6 +28,10 @@ export const PageHeader = styled.header`
     padding: 8px 0;
     color: inherit;
     text-decoration: none;
+
+    &:visited {
+      color: inherit;
+    }
   }
 
   button {
@@ -42,4 +46,8 @@ export const PageHeader = styled.header`
 export const PageLogo = styled.div`
   font-weight: 700;
   font-size: 1.6rem;
+`;
+
+export const PageContent = styled.main`
+  padding: 30px;
 `;

@@ -14,7 +14,7 @@ import CreateBlog from "./components/CreateBlog";
 import blogService from "./services/blogs";
 import loginService from "./services/login";
 import Notification from "./components/Notification";
-import { PageLayout, PageHeader, PageLogo } from "./styles/layout";
+import { PageLayout, PageHeader, PageLogo, PageContent } from "./styles/layout";
 
 const App = () => {
   const navigate = useNavigate();
@@ -91,7 +91,7 @@ const App = () => {
       await blogService.remove(blog, user.token);
       setBlogs((prev) => [...prev].filter(({ id }) => id !== blog.id));
       setMessage({
-        text: `Blog '${blog.title}' was deleted`,
+        text: `'${blog.title}' blog was deleted`,
         status: "success",
       });
       navigate("/");
@@ -177,42 +177,44 @@ const App = () => {
 
       <Notification message={message} />
 
-      <Routes>
-        <Route path="/login" element={<Login onSubmit={handleLogin} />} />
-        <Route
-          path="/blogs/:id"
-          element={
-            <Blog
-              blog={blog}
-              handleLike={handleLike}
-              handleRemove={handleRemove}
-              loggedInUserId={user && user.id}
-            />
-          }
-        />
-        <Route path="/blogs" element={<Navigate to="/" replace />} />
-        <Route
-          path="/create"
-          element={
-            user ? (
-              <CreateBlog onSubmit={handleCreateBlog} />
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
-        />
-        <Route
-          path="/"
-          element={
-            <Blogs
-              blogs={blogs}
-              handleLike={handleLike}
-              handleRemove={handleRemove}
-              user={user}
-            />
-          }
-        />
-      </Routes>
+      <PageContent>
+        <Routes>
+          <Route path="/login" element={<Login onSubmit={handleLogin} />} />
+          <Route
+            path="/blogs/:id"
+            element={
+              <Blog
+                blog={blog}
+                handleLike={handleLike}
+                handleRemove={handleRemove}
+                loggedInUserId={user && user.id}
+              />
+            }
+          />
+          <Route path="/blogs" element={<Navigate to="/" replace />} />
+          <Route
+            path="/create"
+            element={
+              user ? (
+                <CreateBlog onSubmit={handleCreateBlog} />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
+          <Route
+            path="/"
+            element={
+              <Blogs
+                blogs={blogs}
+                handleLike={handleLike}
+                handleRemove={handleRemove}
+                user={user}
+              />
+            }
+          />
+        </Routes>
+      </PageContent>
     </PageLayout>
   );
 };

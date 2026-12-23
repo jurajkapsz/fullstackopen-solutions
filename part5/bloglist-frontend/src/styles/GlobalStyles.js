@@ -19,12 +19,26 @@ const GlobalStyles = createGlobalStyle`
   }
 
   h1 {
+    margin: 0 0 10px 0;
     font-weight: 400;
+  }
+
+  p {
+    margin: 0 0 15px 0;
   }
 
   input, textarea, button {
     font-family: inherit;
     font-size: inherit;
+  }
+
+  a {
+    color: #3055a5;
+    text-underline-offset: 4px;
+
+    &:visited {
+      color: #3055a5;
+    }
   }
 `;
 

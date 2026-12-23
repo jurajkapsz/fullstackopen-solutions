@@ -26,6 +26,7 @@ const Login = ({ onSubmit }) => {
               name="username"
               value={username}
               onChange={({ target }) => setUsername(target.value)}
+              required
             />
           </label>
         </p>
@@ -38,6 +39,7 @@ const Login = ({ onSubmit }) => {
               name="password"
               value={password}
               onChange={({ target }) => setPassword(target.value)}
+              required
             />
           </label>
         </p>

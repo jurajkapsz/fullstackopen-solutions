@@ -66,7 +66,7 @@ const CreateBlog = ({ onSubmit }) => {
             URL:
             <br />
             <Input
-              type="text"
+              type="url"
               name="url"
               value={url}
               onChange={({ target }) => setUrl(target.value)}
