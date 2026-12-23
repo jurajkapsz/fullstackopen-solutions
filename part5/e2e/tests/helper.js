@@ -11,13 +11,14 @@ export const blog = {
 };
 
 export async function login(page, username, password) {
+  await page.goto("/login");
   await page.getByLabel("Username:").fill(username);
   await page.getByLabel("Password:").fill(password);
   await page.getByRole("button", { name: "Login" }).click();
 }
 
 export async function createBlog(page, title, author, url) {
-  await page.getByRole("button", { name: "Create New Blog" }).click();
+  await page.goto("/create");
   await page.getByLabel("Title:").fill(title);
   await page.getByLabel("Author:").fill(author);
   await page.getByLabel("URL:").fill(url);
