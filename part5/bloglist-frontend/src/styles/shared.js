@@ -1,15 +1,10 @@
 import styled from "styled-components";
 
-export const PageLayout = styled.div`
-  margin: 0 auto;
-  max-width: 800px;
-`;
-
 export const Button = styled.button`
   padding: 10px 14px;
   border: 0 none;
   border-radius: 5px;
-  background-color: #3060c8;
+  background-color: #257a17;
   color: #ffffff;
   text-transform: uppercase;
   cursor: pointer;

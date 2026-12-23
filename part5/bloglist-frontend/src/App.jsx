@@ -14,7 +14,7 @@ import CreateBlog from "./components/CreateBlog";
 import blogService from "./services/blogs";
 import loginService from "./services/login";
 import Notification from "./components/Notification";
-import { PageLayout } from "./styles/shared";
+import { PageLayout, PageHeader, PageLogo } from "./styles/layout";
 
 const App = () => {
   const navigate = useNavigate();
@@ -150,26 +150,32 @@ const App = () => {
 
   return (
     <PageLayout>
-      <Notification message={message} />
-      <nav>
-        <ul>
-          <li>
-            <Link to="/">Blogs</Link>
-          </li>
-          {user && (
+      <PageHeader>
+        <PageLogo>
+          <strong>Blog App</strong>
+        </PageLogo>
+        <nav>
+          <ul>
             <li>
-              <Link to="/create">New Blog</Link>
+              <Link to="/">Blogs</Link>
             </li>
-          )}
-          <li>
-            {user ? (
-              <button onClick={handleLogout}>Logout</button>
-            ) : (
-              <Link to="/login">Login</Link>
+            {user && (
+              <li>
+                <Link to="/create">New Blog</Link>
+              </li>
             )}
-          </li>
-        </ul>
-      </nav>
+            <li>
+              {user ? (
+                <button onClick={handleLogout}>Logout</button>
+              ) : (
+                <Link to="/login">Login</Link>
+              )}
+            </li>
+          </ul>
+        </nav>
+      </PageHeader>
+
+      <Notification message={message} />
 
       <Routes>
         <Route path="/login" element={<Login onSubmit={handleLogin} />} />

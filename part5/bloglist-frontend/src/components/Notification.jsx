@@ -1,14 +1,14 @@
-import styles from "./Notification.module.css";
+import { Toast } from "../styles/notification";
 
 const Notification = ({ message }) => {
   return (
-    <div
-      className={`${styles.toast} ${styles[message?.status || "info"]}`}
+    <Toast
       aria-live="polite"
       aria-atomic="true"
+      $status={message?.status || "info"}
     >
       {message?.text}
-    </div>
+    </Toast>
   );
 };
 

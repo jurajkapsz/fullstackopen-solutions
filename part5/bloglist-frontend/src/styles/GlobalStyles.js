@@ -18,6 +18,10 @@ const GlobalStyles = createGlobalStyle`
     color: #282828;
   }
 
+  h1 {
+    font-weight: 400;
+  }
+
   input, textarea, button {
     font-family: inherit;
     font-size: inherit;
