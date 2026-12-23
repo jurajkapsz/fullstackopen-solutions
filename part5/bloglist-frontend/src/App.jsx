@@ -14,6 +14,7 @@ import CreateBlog from "./components/CreateBlog";
 import blogService from "./services/blogs";
 import loginService from "./services/login";
 import Notification from "./components/Notification";
+import { PageLayout } from "./styles/shared";
 
 const App = () => {
   const navigate = useNavigate();
@@ -148,7 +149,7 @@ const App = () => {
   }, []);
 
   return (
-    <>
+    <PageLayout>
       <Notification message={message} />
       <nav>
         <ul>
@@ -206,7 +207,7 @@ const App = () => {
           }
         />
       </Routes>
-    </>
+    </PageLayout>
   );
 };
 

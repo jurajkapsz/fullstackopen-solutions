@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Input, Button } from "../styles/shared";
 
 const CreateBlog = ({ onSubmit }) => {
   const navigate = useNavigate();
@@ -38,7 +39,7 @@ const CreateBlog = ({ onSubmit }) => {
           <label>
             Title:
             <br />
-            <input
+            <Input
               type="text"
               name="title"
               value={title}
@@ -51,7 +52,7 @@ const CreateBlog = ({ onSubmit }) => {
           <label>
             Author:
             <br />
-            <input
+            <Input
               type="text"
               name="author"
               value={author}
@@ -64,7 +65,7 @@ const CreateBlog = ({ onSubmit }) => {
           <label>
             URL:
             <br />
-            <input
+            <Input
               type="text"
               name="url"
               value={url}
@@ -74,7 +75,7 @@ const CreateBlog = ({ onSubmit }) => {
           </label>
         </p>
         <p>
-          <button disabled={isLoading}>Create</button>
+          <Button disabled={isLoading}>Create</Button>
         </p>
       </form>
     </>

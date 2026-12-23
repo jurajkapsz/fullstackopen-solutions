@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Input, Button } from "../styles/shared";
 
 const Login = ({ onSubmit }) => {
   const [username, setUsername] = useState("");
@@ -20,7 +21,7 @@ const Login = ({ onSubmit }) => {
           <label>
             Username:
             <br />
-            <input
+            <Input
               type="text"
               name="username"
               value={username}
@@ -32,7 +33,7 @@ const Login = ({ onSubmit }) => {
           <label>
             Password:
             <br />
-            <input
+            <Input
               type="password"
               name="password"
               value={password}
@@ -41,7 +42,7 @@ const Login = ({ onSubmit }) => {
           </label>
         </p>
         <p>
-          <button>Login</button>
+          <Button>Login</Button>
         </p>
       </form>
     </>
