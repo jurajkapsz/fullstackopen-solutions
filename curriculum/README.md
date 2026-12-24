@@ -8,7 +8,7 @@ This directory contains a local Markdown version of the [fullstackopen.com](http
 
 - To retrieve and format course pages, use a local AI agent with `SKILLS` support.
 - Defined skills are located in the `.agents/skills/` directory.
-- A low-tier AI model, such as Gemini 3.1 Flash-Lite, is usually sufficient for this task.
+- A low-tier AI model is usually sufficient for this task.
 
 ### Ingestion Prompt
 
