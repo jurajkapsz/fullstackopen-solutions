@@ -19,6 +19,7 @@ blogsRouter.post("/", async (request, response, next) => {
 
     const blog = new Blog({ ...request.body, user: user._id });
     const savedBlog = await blog.save();
+    await savedBlog.populate("user", { name: 1, username: 1 });
 
     user.blogs = user.blogs.concat(savedBlog._id);
     await user.save();
@@ -31,11 +32,13 @@ blogsRouter.post("/", async (request, response, next) => {
 
 blogsRouter.put("/:id", async (request, response, next) => {
   try {
+    const { user } = request;
+
+    if (!user) throw new UnauthorizedError();
+
     const blogPost = await Blog.findById(request.params.id);
 
     if (!blogPost) throw new NotFoundError();
-
-    let hasUpdate = false;
 
     for (const [key, value] of Object.entries(request.body)) {
       const isKeyValid = Boolean(blogPost.schema.path(key));
@@ -43,12 +46,11 @@ blogsRouter.put("/:id", async (request, response, next) => {
       if (key === "id" || !isKeyValid || blogPost[key] === value) continue;
 
       blogPost[key] = value;
-      hasUpdate = true;
     }
 
-    if (!hasUpdate) return response.status(204).send();
-
     const updatedBlogPost = await blogPost.save();
+    await updatedBlogPost.populate("user", { name: 1, username: 1 });
+
     response.json(updatedBlogPost);
   } catch (error) {
     next(error);
